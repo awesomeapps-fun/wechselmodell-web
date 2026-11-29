@@ -1,0 +1,246 @@
+---
+import { MONTHS_DE, WEEKDAYS_DE, monthCells, countMonth, shares, patternFor } from "../lib/share";
+
+interface Props {
+  size?: "md" | "lg";
+  /** Zusatz neben „Vorschau“; null für keinen. */
+  tagNote?: string | null;
+  /** Satz unter dem Handy; null für keinen. */
+  note?: string | null;
+  /** Anfang der Bildbeschreibung für Screenreader. */
+  labelStart?: string;
+  /** App-Icon oben rechts im Bildschirm. */
+  appIcon?: string;
+}
+const {
+  size = "md",
+  tagNote = "So könnte die App aussehen",
+  note = "Beispieldaten. Die App ist in Arbeit.",
+  labelStart = "Vorschau der geplanten App mit Beispieldaten",
+  appIcon,
+} = Astro.props;
+
+// Beispieldaten: Dezember 2026 im 2-2-5-5-Rhythmus. Fest, damit die Vorschau immer gleich aussieht.
+const year = 2026;
+const month = 11;
+const plan = { pattern: patternFor("2-2-5-5"), overrides: {} };
+const { lead, cells } = monthCells(plan, year, month);
+const nights = countMonth(plan, year, month);
+const pct = shares(nights);
+// "Heute" ist der erste Übergabetag ab dem 8. des Monats.
+const today = cells.find((c, i) => i > 0 && c.day >= 8 && c.owner !== cells[i - 1].owner) ?? cells[9];
+const toOther = today.owner === "other";
+const tabs = ["Heute", "Kalender", "Anteil", "Protokoll", "Export"];
+const label =
+  labelStart + ": Kalender für " + MONTHS_DE[month] + " " + year + ", " +
+  pct.me + " Prozent der Nächte bei dir, " + nights.me + " Nächte bei dir und " + nights.other +
+  " beim anderen Elternteil, darunter der Hinweis auf die Übergabe heute um 17 Uhr.";
+---
+<figure class:list={["phone-fig", `phone-fig--${size}`]}>
+  <figcaption class="preview-tag">Vorschau{tagNote && <span>{tagNote}</span>}</figcaption>
+  <div class="phone" role="img" aria-label={label}>
+    <div class="ph-screen">
+      <div class:list={["ph-head", appIcon && "ph-head--icon"]}>
+        <span class="ph-kicker">Kalender</span>
+        <span class="ph-month">{MONTHS_DE[month]} {year}</span>
+        {appIcon && <img class="ph-icon" src={appIcon} alt="" width="28" height="28" />}
+      </div>
+
+      <div class="ph-share">
+        <p class="ph-pct">{pct.me}&nbsp;%</p>
+        <p class="ph-sub"><span class="ph-mark ph-me"></span>{nights.me} Nächte bei dir <span class="ph-mark ph-other"></span>{nights.other} beim anderen</p>
+        <div class="ph-bar">
+          <span class="ph-bar-me" style={`width:${pct.me}%`}></span>
+          <span class="ph-tick" style="left:30%"></span>
+          <span class="ph-tick" style="left:50%"></span>
+        </div>
+        <div class="ph-ticks"><span style="left:30%">30&nbsp;%</span><span style="left:50%">50&nbsp;%</span></div>
+      </div>
+
+      <div class="ph-cal">
+        <div class="ph-wd">{WEEKDAYS_DE.map((d) => <span>{d}</span>)}</div>
+        <div class="ph-grid">
+          {Array.from({ length: lead }).map(() => <span></span>)}
+          {cells.map((c) => (
+            <span class:list={["ph-day", c.day === today.day && "ph-today"]} data-owner={c.owner}>{c.day}</span>
+          ))}
+        </div>
+      </div>
+
+      <div class="ph-hand">
+        <p class="ph-hand-title">Übergabe heute, 17:00</p>
+        <p class="ph-hand-sub"><span class:list={["ph-mark", toOther ? "ph-other" : "ph-me"]}></span>Ab heute Nacht {toOther ? "beim anderen Elternteil" : "bei dir"}</p>
+        <div class="ph-status">
+          <span class="is-on">pünktlich</span><span>verspätet</span><span>ausgefallen</span><span>getauscht</span>
+        </div>
+      </div>
+
+      <div class="ph-tabs">
+        {tabs.map((t) => <span class:list={[t === "Kalender" && "is-on"]}>{t}</span>)}
+      </div>
+    </div>
+  </div>
+  {note && <p class="preview-note">{note}</p>}
+</figure>
+
+<style>
+  .phone-fig {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+  .preview-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    border: 1.5px solid var(--ink);
+    padding: 4px 9px;
+    background: var(--sheet);
+  }
+  .preview-tag span {
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .preview-note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .phone {
+    --w: 288px;
+    width: var(--w);
+    border: 9px solid var(--ink);
+    border-radius: 30px;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .phone-fig--lg .phone { --w: 300px; }
+  .ph-screen {
+    height: 100%;
+    background: var(--paper);
+    border-radius: 21px;
+    padding: 22px 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 11px;
+    line-height: 1.3;
+    overflow: hidden;
+  }
+  .ph-head { display: grid; gap: 1px; }
+  .ph-head--icon { grid-template-columns: auto minmax(0, 1fr); column-gap: 9px; }
+  .ph-head--icon .ph-kicker, .ph-head--icon .ph-month { grid-column: 2; }
+  .ph-icon { grid-column: 1; grid-row: 1 / span 2; align-self: center; width: 30px; height: 30px; border-radius: 22.5%; }
+  .ph-kicker { font-size: 10px; font-weight: 700; color: var(--ink-soft); }
+  .ph-month { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .ph-share p { margin: 0; }
+  .ph-pct { font-size: 40px; font-weight: 800; line-height: 0.9; letter-spacing: -0.03em; }
+  .ph-sub { margin-top: 6px !important; font-size: 10.5px; }
+  .ph-mark {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    margin: 0 4px 0 2px;
+  }
+  .ph-sub .ph-mark + * { margin-left: 0; }
+  .ph-me { background: var(--me); }
+  .ph-other { background: var(--other); }
+  .ph-bar {
+    position: relative;
+    height: 8px;
+    margin-top: 8px;
+    background: var(--other);
+  }
+  .ph-bar-me { position: absolute; inset: 0 auto 0 0; background: var(--me); }
+  .ph-tick {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 1.5px;
+    background: var(--ink);
+  }
+  .ph-ticks { position: relative; height: 12px; margin-top: 3px; }
+  .ph-ticks span {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .ph-cal {
+    background: var(--sheet);
+    border: 1px solid var(--ink);
+    padding: 6px;
+  }
+  .ph-wd, .ph-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .ph-wd span { text-align: center; font-size: 8.5px; font-weight: 700; color: var(--ink-soft); padding-bottom: 2px; }
+  .ph-day {
+    position: relative;
+    height: 28px;
+    border: 1px solid var(--line);
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 2px 3px;
+    line-height: 1;
+  }
+  .ph-day::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    height: 5px;
+    border-radius: 3px;
+  }
+  .ph-day[data-owner="me"]::after { background: var(--me); }
+  .ph-day[data-owner="other"]::after { background: var(--other); }
+  .ph-today { border: 1.5px solid var(--ink); }
+  .ph-hand {
+    border: 1px solid var(--ink);
+    background: var(--sheet);
+    padding: 8px;
+  }
+  .ph-hand p { margin: 0; }
+  .ph-hand-title { font-size: 12px; font-weight: 800; }
+  .ph-hand-sub { margin-top: 2px !important; font-size: 10.5px; }
+  .ph-status {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    margin-top: 8px;
+  }
+  .ph-status span {
+    border: 1px solid var(--ink);
+    text-align: center;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 4px 0;
+  }
+  .ph-status .is-on { background: var(--ink); color: var(--paper); }
+  .ph-tabs {
+    margin: 6px -12px 0;
+    border-top: 1px solid var(--line);
+    background: var(--sheet);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 8px 4px 14px;
+  }
+  .ph-tabs span { text-align: center; font-size: 9px; font-weight: 600; color: var(--ink-soft); }
+  .ph-tabs .is-on { color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  @media (min-width: 1024px) {
+    .phone { --w: 300px; }
+    .phone-fig--lg .phone { --w: 330px; }
+    .phone-fig--lg .ph-screen { font-size: 12px; padding-inline: 14px; }
+    .phone-fig--lg .ph-tabs { margin-inline: -14px; }
+    .phone-fig--lg .ph-pct { font-size: 46px; }
+    .phone-fig--lg .ph-day { height: 32px; font-size: 9.5px; }
+  }
+</style>

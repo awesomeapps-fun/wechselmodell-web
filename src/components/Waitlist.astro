@@ -1,0 +1,260 @@
+---
+import { BREVO_FORM_URL } from "../lib/config";
+
+interface Props {
+  /** Präfix für alle IDs; nötig, wenn das Formular mehrmals auf einer Seite steht. */
+  idPrefix?: string;
+  /** Anker-ID des Abschnitts; null für keinen Anker. */
+  sectionId?: string | null;
+  /** Überschrift; null für ein Formular ohne eigene Überschrift. */
+  title?: string | null;
+  lead?: string | null;
+  /** Freiwillige Fragen: true = Modell und Zahlung, "pay" = nur Zahlung, false = keine. */
+  questions?: boolean | "pay";
+  size?: "default" | "hero" | "closing";
+  buttonLabel?: string;
+}
+const {
+  idPrefix: p = "wait",
+  sectionId = "warteliste",
+  title = "Die App zählt jede Nacht mit.",
+  lead = "Nightshare hält Nächte und Übergaben fest und macht daraus deinen Anteil. Die App gibt es noch nicht. Trag dich ein, dann schreiben wir dir, wenn sie startet.",
+  questions = true,
+  size = "default",
+  buttonLabel = "Auf die Warteliste",
+} = Astro.props;
+const action = BREVO_FORM_URL || undefined;
+---
+<section
+  class:list={["waitlist", size !== "default" && `waitlist--${size}`]}
+  id={sectionId ?? undefined}
+  aria-labelledby={title ? `${p}-title` : undefined}
+  aria-label={title ? undefined : "Warteliste"}
+  data-waitlist
+>
+  {title && <h2 id={`${p}-title`}>{title}</h2>}
+  {lead && <p class="wait-lead">{lead}</p>}
+
+  <form id={`${p}-form`} method="post" action={action} data-endpoint={BREVO_FORM_URL} data-wl="form" novalidate>
+    <div class="wait-row">
+      <label class="sr-only" for={`${p}-email`}>E-Mail-Adresse</label>
+      <input id={`${p}-email`} name="EMAIL" type="email" autocomplete="email" inputmode="email" placeholder="deine@e-mail.de" required aria-describedby={`${p}-consent`} data-wl="email" />
+      <button class="button" type="submit" id={`${p}-submit`} data-wl="submit">{buttonLabel}</button>
+    </div>
+    <p class="wait-msg" id={`${p}-msg`} role="status" data-wl="msg"></p>
+
+    {questions && (
+      <Fragment>
+        {questions === true && (<fieldset>
+          <legend>Welches Modell lebt ihr? <span>freiwillig</span></legend>
+          <label class="opt"><input type="radio" name="MODELL" value="1" /><span>paritätisch</span></label>
+          <label class="opt"><input type="radio" name="MODELL" value="2" /><span>asymmetrisch</span></label>
+          <label class="opt"><input type="radio" name="MODELL" value="3" /><span>unklar</span></label>
+          <label class="opt"><input type="radio" name="MODELL" value="4" checked /><span>keine Angabe</span></label>
+        </fieldset>)}
+        <fieldset>
+          <legend>Was wäre dir eine App wie Nightshare im Monat wert? <span>freiwillig, die Warteliste ist kostenlos</span></legend>
+          <label class="opt"><input type="radio" name="ZAHLBEREIT" value="1" /><span>nichts</span></label>
+          <label class="opt"><input type="radio" name="ZAHLBEREIT" value="2" /><span>bis 3&nbsp;€</span></label>
+          <label class="opt"><input type="radio" name="ZAHLBEREIT" value="3" /><span>3 bis 6&nbsp;€</span></label>
+          <label class="opt"><input type="radio" name="ZAHLBEREIT" value="4" /><span>mehr als 6&nbsp;€</span></label>
+          <label class="opt"><input type="radio" name="ZAHLBEREIT" value="5" checked /><span>keine Angabe</span></label>
+        </fieldset>
+      </Fragment>
+    )}
+
+    <input type="text" name="email_address_check" value="" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <input type="hidden" name="locale" value="de" />
+    <p class="wait-consent" id={`${p}-consent`}>Mit dem Absenden willigst du ein, dass Awesome Apps dir E-Mails zum Start von Nightshare schickt. Du bekommst zuerst eine Mail, mit der du die Anmeldung bestätigst. Abmelden kannst du dich jederzeit über den Link in jeder Mail. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+  </form>
+
+  <div class="wait-done" id={`${p}-done`} hidden tabindex="-1" data-wl="done">
+    <p class="wait-done-title">Bitte bestätige deine E-Mail.</p>
+    <p>Wir haben dir eine Mail an <strong id={`${p}-done-email`} data-wl="done-email"></strong> geschickt. Erst wenn du den Link darin anklickst, stehst du auf der Warteliste.</p>
+  </div>
+</section>
+
+<style is:global>
+  .waitlist h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .wait-lead {
+    margin: 0 0 16px;
+    font-size: 16px;
+    max-width: 60ch;
+  }
+  .wait-row {
+    display: grid;
+    gap: 8px;
+  }
+  .wait-row input {
+    font: inherit;
+    font-size: 17px;
+    color: var(--ink);
+    background: var(--sheet);
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+    padding: 14px 12px;
+    width: 100%;
+  }
+  .wait-row input::placeholder { color: #5d6572; }
+  .wait-row input[aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
+  .wait-msg { margin: 8px 0 0; font-weight: 700; font-size: 15px; }
+  .wait-msg:empty { display: none; }
+  .wait-msg.is-error { color: var(--error); }
+  .waitlist fieldset {
+    border: 0;
+    margin: 16px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .waitlist legend {
+    font-weight: 700;
+    font-size: 15px;
+    padding: 0;
+    margin-bottom: 6px;
+    width: 100%;
+  }
+  .waitlist legend span { display: block; margin-top: 2px; font-weight: 500; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+  .waitlist .opt {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .waitlist .opt input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .waitlist .opt span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 13px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+  }
+  .waitlist .opt:hover span { background: var(--line); }
+  .waitlist .opt input:checked + span { background: var(--ink); color: var(--paper); }
+  .waitlist .opt input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .wait-consent {
+    margin: 16px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+  .wait-done {
+    border: 1.5px solid var(--ink);
+    background: var(--sheet);
+    padding: 16px 18px;
+  }
+  .wait-done p { margin: 0; }
+  .wait-done-title { font-weight: 800; font-size: 20px; margin-bottom: 6px !important; }
+  /* Hero: nur E-Mail und Knopf in einer Zeile, auch am Handy. */
+  .waitlist--hero .wait-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
+  .waitlist--hero .wait-row input { padding: 13px 12px; font-size: 16px; }
+  .waitlist--hero .wait-row .button { width: auto; padding: 0 16px; font-size: 16px; }
+  .waitlist--hero .wait-consent { margin-top: 10px; font-size: 12px; }
+
+  /* Schluss-Abschnitt: große Überschrift, ein Satz, Feld und Knopf. */
+  .waitlist--closing h2 {
+    font-size: 40px;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin-bottom: 14px;
+    max-width: 14ch;
+  }
+  .waitlist--closing .wait-lead { font-size: 18px; margin-bottom: 22px; max-width: 48ch; }
+  .waitlist--closing form, .waitlist--closing .wait-done { max-width: 620px; }
+  .waitlist--closing .wait-row input { font-size: 18px; padding: 16px 14px; }
+  .waitlist--closing .wait-row .button { font-size: 18px; }
+  @media (min-width: 1024px) {
+    .waitlist--closing h2 { font-size: 72px; }
+    .waitlist--closing .wait-lead { font-size: 20px; }
+  }
+  @media (min-width: 640px) {
+    .wait-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
+    .wait-row .button { width: auto; padding-inline: 22px; }
+  }
+</style>
+
+<script>
+  function setup(root: HTMLElement) {
+    const q = <T extends HTMLElement>(role: string) => root.querySelector(`[data-wl="${role}"]`) as T;
+    const form = q<HTMLFormElement>("form");
+    const email = q<HTMLInputElement>("email");
+    const submit = q<HTMLButtonElement>("submit");
+    const msg = q("msg");
+    const done = q("done");
+    const doneEmail = q("done-email");
+    const endpoint = form.dataset.endpoint ?? "";
+    const label = submit.textContent ?? "";
+
+    function fail(text: string) {
+      msg.textContent = text;
+      msg.classList.add("is-error");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+      msg.classList.remove("is-error");
+      if (!email.validity.valid) {
+        email.setAttribute("aria-invalid", "true");
+        fail(email.value.trim() === ""
+          ? "Bitte gib deine E-Mail-Adresse ein."
+          : "Diese E-Mail-Adresse sieht unvollständig aus. Beispiel: name@beispiel.de");
+        email.focus();
+        return;
+      }
+      email.setAttribute("aria-invalid", "false");
+      if (!endpoint) {
+        fail("Die Warteliste ist noch nicht freigeschaltet. Deine Adresse wurde nicht gespeichert. Bitte versuch es in ein paar Tagen noch einmal.");
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = "Wird gesendet …";
+      try {
+        // Brevo antwortet nur mit ?isAjax=1 als JSON; sonst kommt eine HTML-Seite.
+        const url = endpoint + (endpoint.includes("?") ? "&" : "?") + "isAjax=1";
+        const res = await fetch(url, { method: "POST", body: new FormData(form) });
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json().catch(() => null);
+        if (!data?.success) throw new Error("brevo");
+        doneEmail.textContent = email.value.trim();
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+      } catch {
+        fail("Das hat nicht geklappt. Die Anmeldung ist gerade nicht erreichbar. Deine Adresse wurde nicht gespeichert. Bitte versuch es später noch einmal.");
+      } finally {
+        submit.disabled = false;
+        submit.textContent = label;
+      }
+    });
+
+    email.addEventListener("input", () => {
+      if (email.getAttribute("aria-invalid") === "true" && email.validity.valid) {
+        email.setAttribute("aria-invalid", "false");
+        msg.textContent = "";
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-waitlist]").forEach(setup);
+</script>

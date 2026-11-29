@@ -1,0 +1,332 @@
+---
+import Base from "../layouts/Base.astro";
+import SiteNav from "../components/SiteNav.astro";
+import Calculator from "../components/Calculator.astro";
+import FeatureTour from "../components/FeatureTour.astro";
+import PhonePreview from "../components/PhonePreview.astro";
+import WhyAndFaq from "../components/WhyAndFaq.astro";
+import ClosingWaitlist from "../components/ClosingWaitlist.astro";
+import { MONTHS_DE, monthCells, countMonth, shares, patternFor } from "../lib/share";
+import "../styles/theme-warm.css";
+
+// Dieselben Beispieldaten wie im Handy (Dezember 2026, 2-2-5-5), damit die schwebenden Karten dazu passen.
+const year = 2026;
+const month = 11;
+const plan = { pattern: patternFor("2-2-5-5"), overrides: {} };
+const { cells } = monthCells(plan, year, month);
+const nights = countMonth(plan, year, month);
+const pct = shares(nights);
+const today = cells.find((c, i) => i > 0 && c.day >= 8 && c.owner !== cells[i - 1].owner) ?? cells[9];
+const toOther = today.owner === "other";
+
+const navLinks = [
+  { href: "#rechner", label: "Rechner" },
+  { href: "#inhalte", label: "Inhalte" },
+  { href: "#warum", label: "Warum Nächte" },
+  { href: "#fragen", label: "Fragen" },
+];
+
+const why = {
+  intro: [
+    "Wer betreut wie viel? Darüber streiten viele Eltern, weil es sich kaum fair vergleichen lässt. Zählt das Abholen von der Kita schon als Betreuung? Und wie rechnet man ein paar Stunden am Nachmittag gegen ganze Tage auf?",
+    "Bei Nächten ist die Antwort eindeutig: Dein Kind schläft entweder bei dir oder beim anderen Elternteil. Deshalb wird beim Jugendamt, in der Beratung und vor Gericht meist in Übernachtungen gerechnet. Der Rechner und die App machen es genauso.",
+  ],
+  caption: "Übergabe am Donnerstagnachmittag. Ab dieser Nacht schläft dein Kind beim anderen Elternteil, also 3 Nächte bei dir und 4 dort.",
+  outro: "Am Ende zählt das ganze Bild, also auch, wer sich um Schule, Arzttermine und den Alltag kümmert. Dein Anteil ist deshalb ein Richtwert, mit dem du gut vorbereitet ins Gespräch beim Jugendamt oder in der Beratung gehst.",
+};
+
+const faq = [
+  {
+    q: "Wie zählt der Rechner?",
+    a: "Er zählt Übernachtungen. Jeder Tag gehört zur Nacht danach, also zu dem Elternteil, bei dem dein Kind abends schläft. Die große Zahl gilt für den Monat, den du gerade siehst. Die Einordnung darunter rechnet zwölf Monate ab diesem Monat.",
+  },
+  {
+    q: "Was heißen Residenzmodell, asymmetrisches und paritätisches Wechselmodell?",
+    a: "Im Residenzmodell lebt das Kind überwiegend bei einem Elternteil. Der Rechner nimmt das an, wenn der andere weniger als 30 % der Nächte hat. Von 30 bis knapp 50 % ist es ein asymmetrisches Wechselmodell, bei etwa der Hälfte ein paritätisches. Die Grenzen sind Richtwerte, keine festen Regeln.",
+  },
+  {
+    q: "Rechnet der Rechner Unterhalt aus?",
+    a: "Nein, nur den Betreuungsanteil. Unterhalt hängt von vielen weiteren Dingen ab. Dafür ist eine Beratung da, zum Beispiel beim Jugendamt oder bei einer Anwältin oder einem Anwalt.",
+  },
+  {
+    q: "Werden meine Eingaben gespeichert?",
+    a: "In der App liegen deine Daten auf deinem Handy, nicht auf unserem Server. Du brauchst kein Konto. Gesichert werden sie mit dem normalen Backup deines Handys über iCloud oder Google, zusätzlich kannst du alles als Datei exportieren.",
+  },
+  {
+    q: "Was ist mit Ferien und Feiertagen?",
+    a: "Ferien und Feiertage markierst du in der App im Kalender. Nightshare weist sie getrennt aus, so siehst du, wie die Nächte im Alltag und in den Ferien verteilt sind.",
+  },
+];
+---
+<Base
+  title="Wechselmodell: Betreuungsanteil berechnen | Nightshare"
+  description="Betreuungsanteil im Wechselmodell berechnen: Rhythmus wählen (7/7, 2-2-5-5, 3-4-4-3, 2-2-3, Wochenende), Nächte im Kalender antippen, Anteil in Prozent sehen. Kostenlos, ohne Anmeldung, Richtwert."
+  theme="warm"
+  icon="/nightshare-icon.svg"
+>
+  <SiteNav slot="header" links={navLinks} icon="/nightshare-icon.svg" />
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title">Dein Anteil im Wechselmodell</h1>
+        <p class="hero-lead">Nightshare ist die App für Eltern im Wechselmodell. Du tippst an, bei wem dein Kind schläft, und siehst deinen Anteil an den Nächten. Jede Übergabe ist dabei nachvollziehbar dokumentiert.</p>
+        <div class="hero-actions">
+          <a class="button hero-btn" href="#warteliste">Auf die Warteliste</a>
+          <a class="hero-btn hero-btn--ghost" href="#rechner">Anteil berechnen</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-stage">
+          <PhonePreview size="lg" tagNote="Beispieldaten" note={null} labelStart="Vorschau der App mit Beispieldaten" appIcon="/nightshare-icon.svg" />
+          <div class="float float--hand" aria-hidden="true">
+            <span class="float-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="float-text">
+              <strong>Übergabe heute, 17:00</strong>
+              <span><span class:list={["float-dot", toOther ? "is-other" : "is-me"]}></span>Ab heute Nacht {toOther ? "beim anderen" : "bei dir"}</span>
+            </span>
+          </div>
+          <div class="float float--share" aria-hidden="true">
+            <span class="float-text">
+              <strong>{pct.me}&nbsp;% bei dir im {MONTHS_DE[month]}</strong>
+              <span>{nights.me} von {nights.me + nights.other} Nächten</span>
+              <span class="float-bar"><span style={`width:${pct.me}%`}></span></span>
+            </span>
+          </div>
+          <div class="float float--log" aria-hidden="true">
+            <span class="float-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 19h4l10-10-4-4L5 15v4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M13 7l4 4" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
+            </span>
+            <span class="float-text">
+              <strong>Nachtrag erfasst · 09:12</strong>
+              <span>Nacht getauscht, Sa 19.12.</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="calc-block" id="rechner" aria-labelledby="calc-block-title">
+      <div class="calc-head">
+        <h2 id="calc-block-title">Rechne deinen Anteil aus</h2>
+        <p class="calc-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          Wird nicht gespeichert
+        </p>
+        <p>Suche euren Rhythmus aus und tippe die Nächte an, die anders laufen.</p>
+      </div>
+      <Calculator titleTag="h3" title="Dein Anteil im Monat" scale />
+    </section>
+
+    <FeatureTour id="inhalte" />
+
+    <WhyAndFaq
+      whyId="warum"
+      faqId="fragen"
+      legend
+      whyTitle="Warum Nächte zählen"
+      whyIntro={why.intro}
+      exampleCaption={why.caption}
+      whyOutro={why.outro}
+      faq={faq}
+    />
+
+    <ClosingWaitlist
+      title="Du musst nicht jede Nacht im Kopf behalten."
+      lead="Trag dich ein. Wir schreiben dir, sobald Nightshare startet."
+      questions
+    />
+  </main>
+</Base>
+
+<style>
+  :global(#warteliste), :global(#rechner), :global(#inhalte), :global(#warum), :global(#fragen) { scroll-margin-top: 96px; }
+  /* Glühen und schwebende Karten dürfen nie seitliches Scrollen auslösen. */
+  main { overflow-x: clip; }
+  .hero {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px var(--pad) 0;
+    display: grid;
+    gap: 36px;
+  }
+  .hero h1 {
+    margin: 0 0 16px;
+    font-size: 38px;
+    line-height: 1.08;
+    max-width: 15ch;
+    text-wrap: balance;
+  }
+  .hero-lead {
+    margin: 0 0 24px;
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: 40ch;
+    color: var(--ink-soft);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-btn {
+    width: auto;
+    flex: 1 1 auto;
+    padding: 15px 24px;
+  }
+  .hero-btn--ghost {
+    display: block;
+    text-align: center;
+    font-weight: 700;
+    font-size: 17px;
+    text-decoration: none;
+    padding: 15px 24px;
+    border-radius: 999px;
+    color: var(--ink);
+    background: var(--sheet);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 200ms ease-out, transform 200ms ease-out;
+  }
+  .hero-btn--ghost:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+
+  /* Bühne für das Handy: warmes Glühen dahinter, Karten schweben darüber. */
+  .hero-stage {
+    position: relative;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 8px 0 4px;
+  }
+  .hero-stage::before {
+    content: "";
+    position: absolute;
+    inset: 4% -6% 6%;
+    z-index: -1;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 55% 40%, rgba(247, 196, 160, 0.62), rgba(247, 196, 160, 0) 100%),
+      radial-gradient(closest-side at 35% 70%, rgba(250, 220, 190, 0.7), rgba(250, 220, 190, 0) 100%);
+    filter: blur(24px);
+  }
+  .float {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    padding: 10px 14px 10px 10px;
+    border-radius: 18px;
+    background: rgba(255, 253, 249, 0.96);
+    box-shadow: var(--shadow-float);
+    font-size: 12.5px;
+    line-height: 1.3;
+    animation: float-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .float strong { display: block; font-weight: 700; font-size: 13px; }
+  .float-text { display: grid; gap: 2px; color: var(--ink-soft); }
+  .float-text strong { color: var(--ink); }
+  .float-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--tint);
+    color: var(--ink);
+  }
+  .float-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .float-dot.is-me { background: var(--me); }
+  .float-dot.is-other { background: var(--other); }
+  .float-bar {
+    display: block;
+    height: 6px;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: var(--other);
+    overflow: hidden;
+  }
+  .float-bar span { display: block; height: 100%; border-radius: 999px; background: var(--me); }
+  .float--share { padding-left: 14px; min-width: 176px; }
+
+  /* Handy: nur eine Karte, innerhalb der Bühne; Übergabe und Anteil stehen schon im Handy. */
+  .float--hand, .float--share { display: none; }
+  /* Die Karten überlappen nur den Rahmen des Handys, nie Kalender oder Knöpfe. */
+  .float--log { right: 4px; bottom: -22px; animation-delay: 150ms; }
+
+  /* Die Karten sind sofort sichtbar und steigen nur leicht nach oben. */
+  @keyframes float-in {
+    from { transform: translateY(14px); }
+    to { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .float { animation: none; }
+    .hero-btn--ghost { transition: none; }
+  }
+
+  .calc-block {
+    max-width: calc(1280px - 2 * var(--pad));
+    margin: 72px 12px 0;
+    padding: 28px 0 24px;
+    border-radius: 28px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-lg);
+  }
+  .calc-head { padding: 0 var(--pad) 24px; }
+  .calc-head h2 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    line-height: 1.12;
+  }
+  .calc-head p { margin: 0; color: var(--ink-soft); max-width: 52ch; }
+  .calc-head h2 + .calc-chip { margin: 0 0 14px; }
+  .calc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px 5px 10px;
+    border-radius: 999px;
+    background: var(--tint);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: 48px;
+      padding-top: 88px;
+      align-items: center;
+    }
+    .hero h1 { font-size: 64px; margin-bottom: 24px; }
+    .hero-lead { font-size: 20px; margin-bottom: 34px; }
+    .hero-btn { flex: none; }
+    /* Handy ist 352px breit (330 + 2 × 11 Rahmen): Karte endet 18px im Rahmen, vor dem Kalender. */
+    .float--hand { right: calc(50% + 158px); top: 54%; }
+    .float--share { display: flex; right: -28px; top: 20%; animation-delay: 120ms; }
+    .float--log { right: -8px; bottom: -26px; animation-delay: 240ms; }
+    .calc-block {
+      width: calc(100% - 2 * var(--pad));
+      margin: 128px auto 0;
+      padding: 56px 48px 48px;
+      border-radius: 32px;
+    }
+    .calc-head { padding: 0 0 36px; }
+    .calc-head h2 { font-size: 44px; }
+    .calc-head p { font-size: 18px; }
+    .calc-block :global(.calc) { padding-left: 0; padding-right: 0; }
+  }
+  @media (min-width: 1400px) {
+    /* Erst ab hier ist links vom Handy Platz, ohne dass die Karte den Text berührt. */
+    .float--hand { display: flex; }
+    .float--share { right: -56px; }
+  }
+</style>

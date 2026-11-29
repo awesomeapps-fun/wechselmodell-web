@@ -1,0 +1,84 @@
+---
+// Ziel nach dem Klick in der Double-Opt-in-Mail von Brevo (Redirect-URL dort eingetragen).
+import Base from "../layouts/Base.astro";
+import "../styles/theme-warm.css";
+---
+<Base
+  title="Du stehst auf der Warteliste | Nightshare"
+  description="Deine Anmeldung zur Warteliste von Nightshare ist bestätigt."
+  noindex
+  theme="warm"
+  icon="/nightshare-icon.svg"
+>
+  <header slot="header" class="ok-top">
+    <a class="ok-brand" href="/"><img src="/nightshare-icon.svg" alt="" width="30" height="30" />Nightshare</a>
+  </header>
+  <main class="ok">
+    <div class="ok-card">
+      <span class="ok-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <h1>Du stehst auf der Warteliste.</h1>
+      <p>Danke für die Bestätigung. Wir schreiben dir, sobald Nightshare startet. Bis dahin bekommst du keine weiteren Mails von uns.</p>
+      <p class="ok-small">Abmelden kannst du dich jederzeit über den Link in jeder Mail.</p>
+      <a class="button ok-btn" href="/#rechner">Zurück zum Rechner</a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .ok-top {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px var(--pad) 0;
+  }
+  .ok-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Fraunces Soft", Georgia, serif;
+    font-weight: 500;
+    font-size: 20px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .ok-brand img { border-radius: 22.5%; }
+  .ok {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px var(--pad) 96px;
+    min-height: 60vh;
+  }
+  .ok-card {
+    max-width: 560px;
+    padding: 36px 28px 32px;
+    border-radius: 28px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-md);
+  }
+  .ok-mark {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 20px;
+    border-radius: 50%;
+    background: var(--me);
+    color: #fffdf9;
+  }
+  .ok h1 {
+    margin: 0 0 12px;
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .ok p { margin: 0 0 12px; font-size: 17px; line-height: 1.5; color: var(--ink-soft); max-width: 46ch; }
+  .ok .ok-small { font-size: 14px; margin-bottom: 24px; }
+  .ok-btn { display: inline-block; width: auto; padding: 14px 24px; text-decoration: none; }
+  @media (min-width: 1024px) {
+    .ok { padding-top: 96px; }
+    .ok-card { padding: 48px 44px 40px; }
+    .ok h1 { font-size: 44px; }
+  }
+</style>

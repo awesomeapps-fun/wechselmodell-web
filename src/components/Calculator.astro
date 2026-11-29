@@ -1,0 +1,481 @@
+---
+import {
+  MONTHS_DE, WEEKDAYS_DE, WEEKDAYS_LONG_DE, monthCells, countMonth, countYearFrom,
+  shares, classify, patternFor, yearShare,
+} from "../lib/share";
+
+interface Props {
+  /** Anker-ID des Abschnitts, z. B. "rechner". */
+  id?: string;
+  title?: string;
+  titleTag?: "h1" | "h2" | "h3";
+  /** split: ab 1024px Monatsblatt links, Ergebnis rechts. stack: immer eine Spalte. */
+  layout?: "split" | "stack";
+  /** Einordnung als Skala mit Markierung; Hinweis „* Richtwert …“ unter dem Kalender. */
+  scale?: boolean;
+}
+const {
+  id,
+  title = "Dein Betreuungsanteil im Wechselmodell",
+  titleTag: Title = "h1",
+  layout = "split",
+  scale = false,
+} = Astro.props;
+const hasWait = Astro.slots.has("default");
+
+const now = new Date();
+const year = now.getFullYear();
+const month = now.getMonth();
+const plan = { pattern: patternFor("7-7"), overrides: {} };
+const { lead, cells } = monthCells(plan, year, month);
+const nights = countMonth(plan, year, month);
+const pct = shares(nights);
+const yearNights = countYearFrom(plan, year, month);
+const model = classify(yearNights);
+const yShare = yearShare(yearNights);
+const today = now.getDate();
+// Index des Bereichs, in dem die Markierung steht (die Skala ist symmetrisch, das Modell hängt am kleineren Anteil).
+const zoneIndex = (pct: number, id: string) =>
+  id === "paritaetisch" ? 2 : id === "asymmetrisch" ? (pct < 50 ? 1 : 3) : pct < 50 ? 0 : 4;
+const activeZone = zoneIndex(yShare.pct, model.id);
+// Bereiche der Skala von 0 bis 100 % bei dir; die Einordnung richtet sich nach dem kleineren Anteil.
+const zones = [
+  { id: "residenz", w: 30 }, { id: "asymmetrisch", w: 17.5 }, { id: "paritaetisch", w: 5 },
+  { id: "asymmetrisch", w: 17.5 }, { id: "residenz", w: 30 },
+];
+const legend = [
+  { id: "residenz", label: "Residenzmodell", range: "unter 30 %" },
+  { id: "asymmetrisch", label: "asymmetrisch", range: "30 bis 47 %" },
+  { id: "paritaetisch", label: "paritätisch", range: "um 50 %" },
+];
+
+const chips = [
+  { id: "7-7", label: "7/7" },
+  { id: "2-2-5-5", label: "2-2-5-5" },
+  { id: "3-4-4-3", label: "3-4-4-3" },
+  { id: "2-2-3", label: "2-2-3" },
+  { id: "weekend", label: "Jedes 2. Wochenende" },
+  { id: "custom", label: "Eigener Plan" },
+  { id: "direct", label: "Nächte direkt" },
+];
+---
+<section class:list={["calc", layout === "stack" && "calc--stack", scale && "calc--scale"]} id={id} aria-labelledby="calc-title">
+  <div class="result">
+    <Title id="calc-title" class="calc-title">{title}</Title>
+    <p class="big" aria-hidden="true"><span id="pct-me">{pct.me}</span>&nbsp;%{scale && <span class="big-star">*</span>}</p>
+    <p class="line" aria-hidden="true">
+      <span class="nw"><span id="period">Im {MONTHS_DE[month]}</span>{" "}<span class="mark mark-me"></span><strong><span id="n-me">{nights.me}</span> Nächte</strong> bei dir,</span>{" "}<span class="nw"><span class="mark mark-other"></span><strong id="n-other">{nights.other}</strong> beim anderen</span>
+    </p>
+    <p class="sr-only" role="status" id="announce"></p>
+  </div>
+
+  <div class="input">
+    <div class="chips" role="group" aria-label="Rhythmus wählen">
+      {chips.map((c) => (
+        <button type="button" class="chip" data-rhythm={c.id} aria-pressed={c.id === "7-7" ? "true" : "false"}>{c.label}</button>
+      ))}
+    </div>
+
+    <div class="extra" id="weekend-extra" hidden>
+      <label for="weekend-day">Dazu jede Woche eine Nacht am</label>
+      <select id="weekend-day">
+        <option value="">keinem Tag</option>
+        {WEEKDAYS_LONG_DE.slice(0, 4).map((d, i) => <option value={String(i)}>{d}</option>)}
+      </select>
+    </div>
+
+    <div class="direct" id="direct" hidden>
+      <label for="direct-input">Nächte im Jahr bei dir</label>
+      <div class="direct-row">
+        <input id="direct-input" type="text" inputmode="numeric" autocomplete="off" value="182" aria-describedby="direct-help direct-error" />
+        <span>von 365</span>
+      </div>
+      <p class="direct-error" id="direct-error" role="alert"></p>
+      <p class="direct-help" id="direct-help">Gilt fürs ganze Jahr.</p>
+    </div>
+
+    <div class="sheet" id="sheet">
+      <div class="sheet-head">
+        <h2 id="month-title">{MONTHS_DE[month]} {year}</h2>
+        <div class="nav">
+          <button type="button" class="nav-btn" id="prev" aria-label="Vorheriger Monat">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square"/></svg>
+          </button>
+          <button type="button" class="nav-btn" id="next" aria-label="Nächster Monat">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="weekdays" aria-hidden="true">
+        {WEEKDAYS_DE.map((d) => <span>{d}</span>)}
+      </div>
+      <div class="grid" id="grid" role="group" aria-labelledby="month-title">
+        {Array.from({ length: lead }).map(() => <span class="pad"></span>)}
+        {cells.map((c, i) => (
+          <button type="button" class="day" data-day={c.day} data-owner={c.owner} aria-current={c.day === today ? "date" : undefined} aria-pressed={c.owner === "me" ? "true" : "false"} aria-label={c.label} tabindex={i === 0 ? 0 : -1}>{c.day}</button>
+        ))}
+      </div>
+      <p class="hint" id="hint">Tipp auf einen Tag, um die Nacht zu tauschen.</p>
+    </div>
+    {scale && <p class="calc-note">* Richtwert, keine Rechtsberatung.</p>}
+  </div>
+
+  <div class="after">
+    <a class="button cta" href="#warteliste">Auf die Warteliste</a>
+    {!scale && <p class="fine">Richtwert, keine Rechtsberatung.</p>}
+  </div>
+
+  {scale ? (
+    <div class="verdict verdict--scale">
+      <p class="verdict-main">Aufs Jahr gerechnet: <strong><span id="year-pct">{yShare.pct}</span>&nbsp;%</strong> bei dir. Das entspricht etwa einem <strong id="model-name" data-case="dative">{model.nameDative}</strong>.</p>
+      <div class="scale" aria-hidden="true">
+        <span class="scale-mark" id="scale-pin" style={`--p:${yShare.pct}%`}><span class="scale-val" id="scale-val">{yShare.pct}&nbsp;%</span></span>
+        <div class="scale-track">
+          {zones.map((z, i) => <span class="scale-zone" data-zone={z.id} data-active={i === activeZone ? "true" : undefined} style={`flex:${z.w}`}></span>)}
+        </div>
+        <div class="scale-ticks">
+          <span style="left:0">0&nbsp;%</span><span style="left:30%">30</span><span style="left:50%">50</span><span style="left:70%">70</span><span style="left:100%">100&nbsp;%</span>
+        </div>
+      </div>
+      <ul class="scale-legend" aria-hidden="true">
+        {legend.map((l) => (
+          <li data-zone={l.id} data-active={l.id === model.id ? "true" : undefined}>{l.label} <span>{l.range}</span></li>
+        ))}
+      </ul>
+      <p class="scale-note">Es zählt der kleinere der beiden Anteile, egal bei wem.</p>
+    </div>
+  ) : (
+    <div class="verdict">
+      <p class="verdict-main">Aufs Jahr gerechnet sind es <strong><span id="year-pct">{yShare.pct}</span>&nbsp;%</strong> bei dir. Das ist etwa ein <strong id="model-name">{model.name}</strong>.</p>
+    </div>
+  )}
+
+  {hasWait && (
+    <div class="wait">
+      <slot />
+    </div>
+  )}
+</section>
+
+<style is:global>
+  .calc {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "result" "input" "after" "verdict" "wait";
+  }
+  .calc .result { grid-area: result; padding: 0 var(--pad); }
+  .calc .input { grid-area: input; min-width: 0; }
+  .calc .after { grid-area: after; padding: 14px; display: grid; gap: 10px; }
+  .calc .after .fine { margin: 0 6px; }
+  .calc .verdict { grid-area: verdict; padding: 16px var(--pad) 0; }
+  .calc .wait { grid-area: wait; padding: 40px var(--pad) 0; }
+
+  .calc .calc-title {
+    margin: 2px 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .calc .big {
+    margin: 0;
+    font-size: 96px;
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+    font-stretch: 100%;
+  }
+  .calc .line {
+    margin: 10px 0 12px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .calc .line strong { font-weight: 800; }
+  .calc .nw { white-space: nowrap; }
+  .calc .mark {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin: 0 5px 0 3px;
+    vertical-align: 0.02em;
+  }
+  .calc .mark-me { background: var(--me); }
+  .calc .mark-other { background: var(--other); }
+
+  .calc .chips {
+    display: flex;
+    gap: 6px;
+    padding: 0 var(--pad) 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: var(--pad);
+  }
+  .calc .chips::-webkit-scrollbar { display: none; }
+  .calc .chip {
+    flex: none;
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.2;
+    padding: 8px 11px;
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .calc .chip:hover { background: var(--line); }
+  .calc .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+  .calc .extra, .calc .direct {
+    margin: 12px var(--pad) 0;
+    font-size: 15px;
+  }
+  .calc .extra[hidden], .calc .direct[hidden], .calc .sheet[hidden] { display: none; }
+  .calc .extra label { font-weight: 600; margin-right: 6px; }
+  .calc select, .calc input[type="text"] {
+    font: inherit;
+    color: var(--ink);
+    background: var(--sheet);
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+    padding: 8px 10px;
+  }
+  .calc .direct label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .calc .direct-row { display: flex; align-items: center; gap: 10px; }
+  .calc .direct-row input { width: 7ch; font-size: 22px; font-weight: 700; padding: 8px 10px; }
+  .calc .direct-row input[aria-invalid="true"] { border-color: var(--error); border-width: 2px; }
+  .calc .direct-error { margin: 6px 0 0; color: var(--error); font-weight: 700; font-size: 15px; }
+  .calc .direct-error:empty { display: none; }
+  .calc .direct-help { margin: 6px 0 0; color: var(--ink-soft); font-size: 14px; }
+
+  .calc .sheet {
+    margin: 14px 14px 0;
+    border: 1.5px solid var(--ink);
+    background: var(--sheet);
+    padding: 10px 10px 10px;
+  }
+  .calc .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 6px 2px;
+  }
+  .calc .sheet-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .calc .nav { display: flex; gap: 2px; margin-right: -4px; }
+  .calc .nav-btn {
+    width: 40px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+  }
+  .calc .nav-btn:hover { background: var(--paper); }
+  .calc .weekdays, .calc .grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .calc .weekdays span {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--ink-soft);
+    padding-bottom: 3px;
+  }
+  .calc .day {
+    position: relative;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--sheet);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: left;
+    vertical-align: top;
+    padding: 4px 5px;
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .calc .day:hover { border-color: var(--ink); }
+  .calc .day::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    bottom: 6px;
+    height: 8px;
+    border-radius: 4px;
+  }
+  .calc .day[data-owner="me"]::after { background: var(--me); }
+  .calc .day[data-owner="other"]::after { background: var(--other); }
+  .calc .day[aria-current="date"] { border: 2px solid var(--ink); padding: 3px 4px; }
+  .calc .day[aria-current="date"]::after { left: 4px; right: 4px; bottom: 5px; }
+  .calc .day:focus-visible { outline-offset: 1px; z-index: 1; }
+  .calc .hint { margin: 8px 2px 0; font-size: 12px; line-height: 1.35; }
+
+  .calc .verdict p { margin: 0; }
+  .calc--scale { grid-template-areas: "result" "input" "verdict" "after" "wait"; }
+  .calc .big-star { font-size: 0.3em; vertical-align: 1.2em; margin-left: 0.04em; }
+  .calc .calc-note { margin: 10px var(--pad) 0; font-size: 13px; color: var(--ink-soft); }
+  /* Anzeige, kein Regler: Balken in Bereichen, schmale Markierung mit Wert darüber. */
+  .calc .scale { position: relative; margin: 14px 0 0; padding-top: 30px; pointer-events: none; user-select: none; }
+  .calc .scale-track { display: flex; gap: 3px; height: 10px; }
+  .calc .scale-zone { height: 100%; border-radius: 2px; background: var(--line); transition: background-color 200ms ease-out; }
+  .calc .scale-zone:first-child { border-radius: 999px 2px 2px 999px; }
+  .calc .scale-zone:last-child { border-radius: 2px 999px 999px 2px; }
+  .calc .scale-zone[data-active="true"] { background: var(--primary, var(--ink)); }
+  .calc .scale-mark {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: var(--p);
+    width: 0;
+    height: 44px;
+    transition: left 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .calc .scale-mark[hidden] { display: none; }
+  /* Strich durch den Balken, darüber ein kleines Dreieck. */
+  .calc .scale-mark::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 26px;
+    bottom: 0;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--ink);
+    /* Heller Saum, damit der Strich auch auf dem dunklen aktiven Bereich lesbar bleibt. */
+    box-shadow: 0 0 0 1.5px var(--sheet);
+  }
+  .calc .scale-mark::after {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 21px;
+    border: 5px solid transparent;
+    border-bottom: 0;
+    border-top: 6px solid var(--ink);
+  }
+  .calc .scale-val {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 18px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .calc .scale-ticks { position: relative; height: 16px; margin-top: 6px; }
+  .calc .scale-ticks span {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .calc .scale-ticks span:first-child { transform: none; }
+  .calc .scale-ticks span:last-child { transform: translateX(-100%); }
+  .calc .scale-legend {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .calc .scale-legend li {
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--line);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .calc .scale-legend li span { font-weight: 500; color: var(--ink-soft); }
+  .calc .scale-legend li[data-active="true"] { background: var(--primary, var(--ink)); color: var(--paper); }
+  .calc .scale-legend li[data-active="true"] span { color: var(--paper); opacity: 0.8; }
+  .calc .scale-note { margin-top: 8px !important; font-size: 13px; color: var(--ink-soft); }
+  @media (prefers-reduced-motion: reduce) {
+    .calc .scale-mark, .calc .scale-zone { transition: none; }
+  }
+  .calc .verdict-main { font-size: 17px; }
+  .calc .verdict-main strong { font-weight: 800; }
+
+ @media (max-height: 760px) and (max-width: 600px) {
+    .calc .big { font-size: 80px; }
+    .calc .day { height: 40px; }
+  }
+
+ @media (min-width: 1024px) {
+    .calc {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-rows: auto auto auto 1fr;
+      grid-template-areas:
+        "input result"
+        "input verdict"
+        "input after"
+        "input wait";
+      column-gap: 56px;
+      padding: 8px var(--pad) 0;
+    }
+    .calc .result, .calc .verdict, .calc .wait { padding-left: 0; padding-right: 0; }
+    .calc .result { padding-top: 6px; }
+    .calc .calc-title { font-size: 18px; margin-bottom: 14px; }
+    .calc .line { font-size: 18px; margin-top: 16px; }
+    .calc .verdict { padding-top: 8px; }
+    .calc .after { padding: 18px 0 0; }
+    .calc .after .fine { margin: 0; }
+    .calc .cta { display: none; }
+    .calc .wait { padding-top: 28px; }
+    .calc .chips { padding: 0; flex-wrap: wrap; overflow: visible; }
+    .calc .extra, .calc .direct { margin-left: 0; margin-right: 0; }
+    .calc .sheet { margin: 16px 0 0; padding: 18px 18px 14px; }
+    .calc .sheet-head { margin-bottom: 12px; }
+    .calc .sheet-head h2 { font-size: 24px; }
+    .calc .weekdays span { font-size: 13px; }
+    .calc .grid { gap: 4px; }
+    .calc .day { height: 76px; font-size: 15px; padding: 7px 8px; }
+    .calc .day::after { left: 8px; right: 8px; bottom: 9px; height: 11px; border-radius: 6px; }
+    .calc .day[aria-current="date"] { padding: 6px 7px; }
+    .calc .day[aria-current="date"]::after { left: 7px; right: 7px; bottom: 8px; }
+    .calc .hint { font-size: 14px; margin-top: 12px; }
+    .calc .calc-note { margin: 14px 0 0; font-size: 14px; }
+
+    .calc.calc--stack {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: "result" "input" "verdict" "after" "wait";
+      column-gap: 0;
+      padding: 0;
+    }
+    .calc--stack .result { padding-top: 0; }
+    .calc--stack .sheet { margin-top: 14px; padding: 14px 14px 12px; }
+    .calc--stack .sheet-head { margin-bottom: 8px; }
+    .calc--stack .sheet-head h2 { font-size: 20px; }
+    .calc--stack .day { height: 54px; font-size: 14px; padding: 6px 7px; }
+    .calc--stack .day::after { left: 7px; right: 7px; bottom: 7px; height: 9px; border-radius: 5px; }
+    .calc--stack .day[aria-current="date"] { padding: 5px 6px; }
+    .calc--stack .day[aria-current="date"]::after { left: 6px; right: 6px; bottom: 6px; }
+    .calc--stack .verdict { padding-top: 16px; }
+    .calc--stack .after { padding-top: 12px; }
+  }
+</style>
+
+<script>
+  import "../scripts/calculator";
+</script>

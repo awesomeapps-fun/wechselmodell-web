@@ -1,0 +1,818 @@
+/*
+ * Theme "warm": warm, ruhig, mit Tiefe.
+ * Alles ist auf <html data-theme="warm"> begrenzt.
+ * Das Präfix ":root[data-theme="warm"]:not(#_)" hebt die Spezifität über die gescopten
+ * Komponenten-Stile (Astro hängt dort [data-astro-cid-…] an jede Klasse).
+ */
+/* Fraunces (OFL) als variable Schrift: opsz und wght frei, SOFT=100 und WONK=0 fest eingebacken – runde, weiche Serifen. */
+@font-face {
+  font-family: "Fraunces Soft";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/fraunces-soft-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Fraunces Soft";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/fraunces-soft-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Figtree (OFL), variabel: freundliche, runde Grotesk für Fließtext und Bedienelemente. */
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/figtree-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/figtree-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root[data-theme="warm"]:not(#_) {
+  --paper: #fbf6ef;
+  --sheet: #fffdf9;
+  --ink: #2b2420;
+  --ink-soft: #5f544b;
+  --line: #ebe0d3;
+  --tint: #f5ede3;
+  --tint-strong: #ece0d1;
+  /* Du = Grün, anderer Elternteil = Grau; beide ≥3:1 auf --tint und --tint-strong. */
+  --me: #2b7652;
+  --other: #857f78;
+  --error: #b3261e;
+  /* Primär = Nachtblau aus dem App-Icon: Knöpfe, aktive Auswahl, Fokus, Links. */
+  --primary: #1b2a5e;
+  --primary-hover: #2a3d7c;
+  --primary-tint: #e4e8f4;
+  --display: "Fraunces Soft", Georgia, "Times New Roman", serif;
+  --body: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --shadow-sm: 0 1px 2px rgba(74, 48, 28, 0.06), 0 4px 12px -4px rgba(74, 48, 28, 0.1);
+  --shadow-md: 0 2px 4px rgba(74, 48, 28, 0.06), 0 10px 24px -8px rgba(74, 48, 28, 0.16);
+  --shadow-lg: 0 1px 2px rgba(74, 48, 28, 0.04), 0 12px 32px -12px rgba(74, 48, 28, 0.14), 0 36px 80px -32px rgba(74, 48, 28, 0.18);
+  --shadow-float: 0 2px 6px rgba(74, 48, 28, 0.07), 0 18px 40px -14px rgba(74, 48, 28, 0.28);
+}
+
+:root[data-theme="warm"]:not(#_) body {
+  font-family: var(--body);
+  font-synthesis: none;
+  caret-color: var(--primary);
+  accent-color: var(--primary);
+}
+:root[data-theme="warm"]:not(#_) ::selection {
+  background: #d8def0;
+  color: var(--ink);
+}
+:root[data-theme="warm"]:not(#_) :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+:root[data-theme="warm"]:not(#_) a {
+  text-decoration-color: rgba(43, 36, 32, 0.35);
+}
+:root[data-theme="warm"]:not(#_) :is(main, .foot) a:not([class]) {
+  color: var(--primary);
+  text-decoration-color: rgba(27, 42, 94, 0.4);
+}
+:root[data-theme="warm"]:not(#_) a:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1.5px;
+}
+:root[data-theme="warm"]:not(#_) h1,
+:root[data-theme="warm"]:not(#_) h2,
+:root[data-theme="warm"]:not(#_) .calc .big {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Knöpfe als Pillen, Hinweis als ruhige Plakette statt Randstrich. */
+:root[data-theme="warm"]:not(#_) .button {
+  border-radius: 999px;
+  font-weight: 700;
+  background: var(--primary);
+  box-shadow: 0 1px 2px rgba(12, 19, 48, 0.16), 0 8px 18px -8px rgba(12, 19, 48, 0.5);
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+:root[data-theme="warm"]:not(#_) .button:hover {
+  background: var(--primary-hover);
+}
+:root[data-theme="warm"]:not(#_) .button:disabled {
+  background: #5a6590;
+}
+:root[data-theme="warm"]:not(#_) .fine {
+  display: inline-block;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tint);
+  padding: 6px 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* Navigation: schwebende Pille. */
+:root[data-theme="warm"]:not(#_) .site-nav {
+  background: transparent;
+  border: 0;
+  padding: 10px 12px 0;
+}
+:root[data-theme="warm"]:not(#_) .site-nav-in {
+  max-width: 1184px;
+  padding: 6px 6px 6px 20px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: var(--shadow-md);
+}
+:root[data-theme="warm"]:not(#_) .site-nav-brand {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-theme="warm"]:not(#_) .site-nav-cta {
+  border-radius: 999px;
+  font-weight: 700;
+  padding: 0 18px;
+  background: var(--primary);
+}
+:root[data-theme="warm"]:not(#_) .site-nav-cta:hover {
+  background: var(--primary-hover);
+}
+:root[data-theme="warm"]:not(#_) .site-nav-in {
+  padding-left: 12px;
+}
+/* Abschnitts-Links: Hover und Fokus als ruhige runde Pille. */
+:root[data-theme="warm"]:not(#_) .site-nav-links a {
+  border-radius: 999px;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+:root[data-theme="warm"]:not(#_) .site-nav-links a:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+:root[data-theme="warm"]:not(#_) .site-nav-links a:focus-visible,
+:root[data-theme="warm"]:not(#_) .site-nav-cta:focus-visible,
+:root[data-theme="warm"]:not(#_) .feat-more:focus-visible {
+  border-radius: 999px;
+}
+:root[data-theme="warm"]:not(#_) .site-nav-links a:focus-visible {
+  outline-offset: 0;
+  color: var(--ink);
+}
+
+/* Handy-Vorschau: dunkler Rahmen, runder Bildschirm, Aussparung oben. */
+:root[data-theme="warm"]:not(#_) .preview-tag,
+:root[data-theme="warm"]:not(#_) .log-tag {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: rgba(255, 253, 249, 0.9);
+  box-shadow: var(--shadow-sm);
+}
+:root[data-theme="warm"]:not(#_) .phone {
+  border: 10px solid #231d1a;
+  border-radius: 48px;
+  background: #231d1a;
+  box-shadow:
+    0 0 0 1.5px #4a3f38,
+    0 2px 4px rgba(74, 48, 28, 0.1),
+    0 24px 48px -16px rgba(74, 48, 28, 0.35),
+    0 60px 100px -40px rgba(120, 70, 30, 0.35);
+}
+:root[data-theme="warm"]:not(#_) .ph-screen {
+  position: relative;
+  border-radius: 38px;
+  padding-top: 44px;
+  background: var(--paper);
+}
+:root[data-theme="warm"]:not(#_) .ph-screen::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 84px;
+  height: 24px;
+  margin-left: -42px;
+  border-radius: 999px;
+  background: #15110f;
+}
+:root[data-theme="warm"]:not(#_) .ph-cal {
+  border: 0;
+  border-radius: 14px;
+  background: var(--sheet);
+  box-shadow: 0 1px 2px rgba(74, 48, 28, 0.06);
+}
+:root[data-theme="warm"]:not(#_) .ph-day {
+  border: 0;
+  border-radius: 7px;
+  background: var(--tint);
+}
+:root[data-theme="warm"]:not(#_) .ph-today {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+:root[data-theme="warm"]:not(#_) .ph-bar {
+  border-radius: 999px;
+  overflow: hidden;
+  height: 8px;
+}
+:root[data-theme="warm"]:not(#_) .ph-bar-me {
+  border-radius: 999px;
+}
+:root[data-theme="warm"]:not(#_) .ph-tick {
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 253, 249, 0.9);
+}
+:root[data-theme="warm"]:not(#_) .ph-mark {
+  border-radius: 50%;
+}
+:root[data-theme="warm"]:not(#_) .ph-hand {
+  border: 0;
+  border-radius: 14px;
+  background: var(--sheet);
+  box-shadow: 0 1px 2px rgba(74, 48, 28, 0.06);
+}
+:root[data-theme="warm"]:not(#_) .ph-status span {
+  border: 0;
+  border-radius: 999px;
+  background: var(--tint);
+}
+:root[data-theme="warm"]:not(#_) .ph-status .is-on {
+  background: var(--primary);
+  color: var(--paper);
+}
+:root[data-theme="warm"]:not(#_) .ph-tabs {
+  border-top: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+:root[data-theme="warm"]:not(#_) .ph-tabs .is-on {
+  text-decoration: none;
+  color: var(--primary);
+}
+
+/* Rechner: weiche Tage, Pillen-Chips, kein Rahmen im Rahmen. */
+:root[data-theme="warm"]:not(#_) .calc .chip {
+  border: 0;
+  border-radius: 999px;
+  background: var(--tint);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background-color 150ms ease-out;
+}
+:root[data-theme="warm"]:not(#_) .calc .chip:hover {
+  background: var(--tint-strong);
+}
+:root[data-theme="warm"]:not(#_) .calc .chip[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--paper);
+}
+:root[data-theme="warm"]:not(#_) .calc select,
+:root[data-theme="warm"]:not(#_) .calc input[type="text"] {
+  border: 1px solid #dccfbf;
+  border-radius: 12px;
+  background: var(--sheet);
+}
+:root[data-theme="warm"]:not(#_) .calc .direct-row input[aria-invalid="true"] {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
+  border-width: 1px;
+}
+:root[data-theme="warm"]:not(#_) .calc .sheet {
+  border: 0;
+  background: transparent;
+  margin: 18px var(--pad) 0;
+  padding: 0;
+}
+:root[data-theme="warm"]:not(#_) .calc .sheet-head h2 {
+  font-size: 22px;
+}
+:root[data-theme="warm"]:not(#_) .calc .nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+:root[data-theme="warm"]:not(#_) .calc .nav-btn:hover {
+  background: var(--tint);
+}
+:root[data-theme="warm"]:not(#_) .calc .day {
+  border: 0;
+  border-radius: 10px;
+  background: var(--tint);
+  padding: 4px 5px;
+  transition: background-color 120ms ease-out;
+}
+:root[data-theme="warm"]:not(#_) .calc .day:hover {
+  background: var(--tint-strong);
+}
+:root[data-theme="warm"]:not(#_) .calc .day[aria-current="date"] {
+  border: 0;
+  padding: 4px 5px;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+:root[data-theme="warm"]:not(#_) .calc .day::after,
+:root[data-theme="warm"]:not(#_) .calc .day[aria-current="date"]::after {
+  left: 5px;
+  right: 5px;
+  bottom: 6px;
+  border-radius: 999px;
+}
+:root[data-theme="warm"]:not(#_) .calc .mark {
+  border-radius: 50%;
+}
+:root[data-theme="warm"]:not(#_) .calc .big {
+  font-size: 88px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="warm"]:not(#_) .calc .calc-title {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+:root[data-theme="warm"]:not(#_) .calc .after .fine {
+  justify-self: start;
+}
+:root[data-theme="warm"]:not(#_) .calc .verdict {
+  padding-top: 20px;
+}
+
+/* Rechner mit Skala: Ergebnis zuerst, alles linksbündig auf einer Achse.
+   Monat oben, darunter mit Abstand das Jahr mit Skala und Legende als ruhige Liste. */
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .calc-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .line {
+  margin: 14px 0 0;
+  color: var(--ink-soft);
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .line strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .input {
+  padding-top: 32px;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .verdict {
+  padding-top: 40px;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .verdict-main {
+  max-width: 36ch;
+  line-height: 1.45;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .verdict-main strong {
+  font-weight: 700;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale {
+  margin-top: 18px;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-legend {
+  display: grid;
+  gap: 0;
+  max-width: 340px;
+  margin: 18px 0 0;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-radius: 0;
+  background: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-legend li::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e6dacb;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-legend li span {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-legend li[data-active="true"] {
+  background: none;
+  color: var(--primary);
+  font-weight: 700;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-legend li[data-active="true"]::before {
+  background: var(--primary);
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-legend li[data-active="true"] span {
+  color: var(--primary);
+  opacity: 1;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-note {
+  margin-top: 12px !important;
+  max-width: 340px;
+}
+:root[data-theme="warm"]:not(#_) .calc.calc--scale .after {
+  padding-top: 28px;
+}
+
+/* Funktionen: weiche Karten links, Protokoll als schwebende Karte rechts (am Handy darunter). */
+:root[data-theme="warm"]:not(#_) .app {
+  gap: 40px;
+}
+:root[data-theme="warm"]:not(#_) .app-copy {
+  order: 0;
+}
+:root[data-theme="warm"]:not(#_) .app-visual {
+  order: 1;
+}
+:root[data-theme="warm"]:not(#_) .app h2 {
+  font-size: 32px;
+  line-height: 1.12;
+}
+:root[data-theme="warm"]:not(#_) .app-list {
+  border: 0;
+  display: grid;
+  gap: 12px;
+}
+:root[data-theme="warm"]:not(#_) .app-list li {
+  border: 0;
+  border-radius: 24px;
+  background: var(--sheet);
+  box-shadow: var(--shadow-sm);
+  padding: 20px 22px 22px;
+}
+:root[data-theme="warm"]:not(#_) .app-list li:nth-child(1) {
+  background: #fdf3ea;
+}
+:root[data-theme="warm"]:not(#_) .app-list h3 {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+:root[data-theme="warm"]:not(#_) .app-list p {
+  color: var(--ink-soft);
+}
+:root[data-theme="warm"]:not(#_) .app-visual {
+  position: relative;
+}
+:root[data-theme="warm"]:not(#_) .app-visual::before {
+  content: "";
+  position: absolute;
+  inset: 8% -4% 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(247, 196, 160, 0.45), rgba(247, 196, 160, 0));
+  filter: blur(20px);
+}
+:root[data-theme="warm"]:not(#_) .log {
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-float);
+}
+:root[data-theme="warm"]:not(#_) .log-head {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 20px;
+  font-family: var(--display);
+  font-weight: 500;
+}
+:root[data-theme="warm"]:not(#_) .log-month {
+  font-family: var(--body);
+}
+:root[data-theme="warm"]:not(#_) .log-item {
+  padding: 14px 20px;
+}
+:root[data-theme="warm"]:not(#_) .log-mark {
+  border-radius: 50%;
+}
+:root[data-theme="warm"]:not(#_) .log-flag {
+  border: 0;
+  border-radius: 999px;
+  background: #fbe3d2;
+  padding: 2px 9px;
+}
+:root[data-theme="warm"]:not(#_) .log-change {
+  border: 0;
+  border-radius: 12px;
+  background: var(--tint);
+  padding: 8px 10px;
+}
+
+/* Warum + FAQ: Beispielwoche als weiche Karte, Fragen als runde Zeilen. */
+:root[data-theme="warm"]:not(#_) .prose h2,
+:root[data-theme="warm"]:not(#_) .faq h2 {
+  font-size: 30px;
+  line-height: 1.12;
+  margin-bottom: 16px;
+}
+:root[data-theme="warm"]:not(#_) .ex-sheet {
+  border: 0;
+  border-radius: 22px;
+  background: var(--sheet);
+  box-shadow: var(--shadow-md);
+  padding: 16px;
+}
+:root[data-theme="warm"]:not(#_) .ex-day {
+  border: 0;
+  border-radius: 10px;
+  background: var(--tint);
+}
+:root[data-theme="warm"]:not(#_) .ex-day::after {
+  border-radius: 999px;
+}
+:root[data-theme="warm"]:not(#_) .faq details {
+  border: 0;
+  border-radius: 20px;
+  background: var(--sheet);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px;
+  padding: 0 20px;
+  transition: box-shadow 180ms ease-out;
+}
+:root[data-theme="warm"]:not(#_) .faq details:last-of-type {
+  border: 0;
+}
+:root[data-theme="warm"]:not(#_) .faq details[open] {
+  box-shadow: var(--shadow-md);
+}
+:root[data-theme="warm"]:not(#_) .faq summary {
+  padding: 18px 0;
+  align-items: center;
+}
+:root[data-theme="warm"]:not(#_) .faq summary::after {
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 0;
+  border-right-width: 1.75px;
+  border-bottom-width: 1.75px;
+}
+:root[data-theme="warm"]:not(#_) .faq details[open] summary::after {
+  margin-top: 4px;
+}
+:root[data-theme="warm"]:not(#_) .faq details[open] {
+  padding-bottom: 20px;
+}
+:root[data-theme="warm"]:not(#_) .faq details p {
+  color: var(--ink-soft);
+  margin-bottom: 0;
+}
+
+/* Schluss: ruhiger Satz und Formular auf warmem Verlauf. */
+:root[data-theme="warm"]:not(#_) .closing {
+  border: 0;
+  border-radius: 32px;
+  padding: 56px 20px 48px;
+  width: calc(100% - 24px);
+  max-width: calc(1280px - 2 * var(--pad));
+  margin-top: 56px;
+  margin-bottom: 48px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #fbe0c8 0%, rgba(251, 224, 200, 0) 70%),
+    linear-gradient(180deg, #fcebdc 0%, #f8efe4 100%);
+  text-align: center;
+}
+:root[data-theme="warm"]:not(#_) .waitlist--closing h2 {
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+  margin: 0 auto 16px;
+}
+:root[data-theme="warm"]:not(#_) .waitlist--closing .wait-lead {
+  margin: 0 auto 28px;
+  color: var(--ink-soft);
+}
+:root[data-theme="warm"]:not(#_) .waitlist--closing form,
+:root[data-theme="warm"]:not(#_) .waitlist--closing .wait-done {
+  margin: 0 auto;
+}
+:root[data-theme="warm"]:not(#_) .waitlist fieldset {
+  justify-content: center;
+}
+:root[data-theme="warm"]:not(#_) .waitlist--closing .wait-consent {
+  margin-inline: auto;
+}
+:root[data-theme="warm"]:not(#_) .wait-row input {
+  border: 1px solid #dccfbf;
+  border-radius: 999px;
+  padding: 15px 20px;
+  background: var(--sheet);
+}
+:root[data-theme="warm"]:not(#_) .wait-row input::placeholder {
+  color: #7a6c61;
+}
+:root[data-theme="warm"]:not(#_) .wait-row input[aria-invalid="true"] {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
+}
+:root[data-theme="warm"]:not(#_) .wait-row .button {
+  padding: 16px 24px;
+}
+:root[data-theme="warm"]:not(#_) .waitlist .opt span {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.85);
+  box-shadow: 0 1px 2px rgba(74, 48, 28, 0.08);
+  font-weight: 600;
+}
+:root[data-theme="warm"]:not(#_) .waitlist .opt:hover span {
+  background: var(--sheet);
+}
+:root[data-theme="warm"]:not(#_) .waitlist .opt input:checked + span {
+  background: var(--primary);
+  color: var(--paper);
+}
+:root[data-theme="warm"]:not(#_) .waitlist .opt input:focus-visible + span {
+  outline-color: var(--primary);
+}
+:root[data-theme="warm"]:not(#_) .wait-done {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--shadow-md);
+  padding: 20px 24px;
+}
+:root[data-theme="warm"]:not(#_) .wait-done-title {
+  font-family: var(--display);
+  font-weight: 500;
+}
+
+:root[data-theme="warm"]:not(#_) .foot {
+  border-top-color: var(--line);
+}
+:root[data-theme="warm"]:not(#_) .foot-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 22.5%;
+  vertical-align: -4px;
+}
+:root[data-theme="warm"]:not(#_) .calc .scale-zone {
+  background: #e6dacb;
+}
+:root[data-theme="warm"]:not(#_) .calc .scale-zone[data-active="true"] {
+  background: var(--primary);
+}
+
+@media (min-width: 640px) {
+  /* Feld und Knopf teilen sich eine Pille. */
+  :root[data-theme="warm"]:not(#_) .wait-row {
+    gap: 0;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-md);
+  }
+  :root[data-theme="warm"]:not(#_) .wait-row:has(input[aria-invalid="true"]) {
+    box-shadow: 0 0 0 2px var(--error), var(--shadow-md);
+  }
+  :root[data-theme="warm"]:not(#_) .wait-row input,
+  :root[data-theme="warm"]:not(#_) .wait-row input[aria-invalid="true"] {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 12px 18px;
+  }
+  :root[data-theme="warm"]:not(#_) .wait-row input:focus-visible {
+    outline-offset: 0;
+    border-radius: 999px;
+  }
+  :root[data-theme="warm"]:not(#_) .wait-row .button {
+    padding: 0 26px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root[data-theme="warm"]:not(#_) .site-nav {
+    padding: 16px var(--pad) 0;
+  }
+  :root[data-theme="warm"]:not(#_) .site-nav-in {
+    padding: 8px 8px 8px 14px;
+  }
+  :root[data-theme="warm"]:not(#_) .phone {
+    border-width: 11px;
+    border-radius: 54px;
+  }
+  :root[data-theme="warm"]:not(#_) .ph-screen {
+    border-radius: 43px;
+    padding-top: 48px;
+  }
+  :root[data-theme="warm"]:not(#_) .ph-screen::before {
+    top: 12px;
+    width: 92px;
+    height: 26px;
+    margin-left: -46px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    column-gap: 48px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc .chips {
+    gap: 5px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc .sheet {
+    margin: 20px 0 0;
+  }
+  :root[data-theme="warm"]:not(#_) .calc .sheet-head h2 {
+    font-size: 26px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc .grid {
+    gap: 6px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc .day,
+  :root[data-theme="warm"]:not(#_) .calc .day[aria-current="date"] {
+    border-radius: 14px;
+    padding: 8px 9px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc .day::after,
+  :root[data-theme="warm"]:not(#_) .calc .day[aria-current="date"]::after {
+    left: 9px;
+    right: 9px;
+    bottom: 10px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc .big {
+    font-size: 120px;
+  }
+  /* Mit Skala: links das Ergebnis (Monat, darunter Jahr), rechts Rhythmus und Kalender, beide oben bündig. */
+  :root[data-theme="warm"]:not(#_) .calc.calc--scale {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "result input"
+      "verdict input"
+      "after input"
+      "wait input";
+    column-gap: 72px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc.calc--scale .result {
+    padding-top: 0;
+  }
+  :root[data-theme="warm"]:not(#_) .calc.calc--scale .calc-title {
+    margin-bottom: 16px;
+    font-size: 17px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc.calc--scale .line {
+    margin-top: 20px;
+    font-size: 18px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc.calc--scale .input {
+    padding-top: 0;
+  }
+  :root[data-theme="warm"]:not(#_) .calc.calc--scale .verdict {
+    padding-top: 48px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc.calc--scale .verdict-main {
+    font-size: 17px;
+  }
+  :root[data-theme="warm"]:not(#_) .calc.calc--scale .after {
+    padding-top: 0;
+  }
+  :root[data-theme="warm"]:not(#_) .app {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  :root[data-theme="warm"]:not(#_) .app {
+    gap: 80px;
+  }
+  :root[data-theme="warm"]:not(#_) .app h2 {
+    font-size: 44px;
+  }
+  :root[data-theme="warm"]:not(#_) .prose h2,
+  :root[data-theme="warm"]:not(#_) .faq h2 {
+    font-size: 36px;
+  }
+  :root[data-theme="warm"]:not(#_) .closing {
+    width: calc(100% - 2 * var(--pad));
+    margin-top: 120px;
+    margin-bottom: 72px;
+    padding: 112px 48px 96px;
+    border-radius: 40px;
+  }
+  :root[data-theme="warm"]:not(#_) .waitlist--closing h2 {
+    font-size: 64px;
+    max-width: 17ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="warm"]:not(#_) .button,
+  :root[data-theme="warm"]:not(#_) .calc .chip,
+  :root[data-theme="warm"]:not(#_) .calc .day,
+  :root[data-theme="warm"]:not(#_) .site-nav-links a,
+  :root[data-theme="warm"]:not(#_) .faq details {
+    transition: none;
+  }
+}

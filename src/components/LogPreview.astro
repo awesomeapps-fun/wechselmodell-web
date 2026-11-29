@@ -1,0 +1,154 @@
+---
+// Beispieldaten für einen Ausschnitt aus dem geplanten Protokoll (Dezember 2026).
+interface Props {
+  /** Fügt einen Arzttermin mit „organisiert“ und „dabei“ ein */
+  withAppointment?: boolean;
+}
+const { withAppointment = false } = Astro.props;
+interface Entry {
+  date: string;
+  title: string;
+  owner: "me" | "other" | null;
+  after: string;
+  note: string | null;
+  times: string;
+  flag: string | null;
+  change: string | null;
+}
+const baseEntries: Entry[] = [
+  {
+    date: "Do 10.12.",
+    title: "Übergabe, pünktlich",
+    owner: "other",
+    after: "Ab heute Nacht beim anderen Elternteil",
+    note: null,
+    times: "Ereignis 17:05 · erfasst 17:07",
+    flag: null,
+    change: null,
+  },
+  {
+    date: "Mo 14.12.",
+    title: "Übergabe, verspätet",
+    owner: "me",
+    after: "Ab heute Nacht bei dir",
+    note: "Notiz: Abholung erst nach dem Training.",
+    times: "Ereignis 17:40 · erfasst 17:52",
+    flag: null,
+    change: "Geändert am 14.12.: Uhrzeit 17:30 → 17:40. Der alte Stand bleibt im Verlauf.",
+  },
+  {
+    date: "Sa 19.12.",
+    title: "Nacht getauscht",
+    owner: "me",
+    after: "Bei dir statt beim anderen Elternteil",
+    note: "Absprache per Telefon.",
+    times: "Ereignis 19.12. · erfasst 22.12.",
+    flag: "Nachtrag",
+    change: null,
+  },
+];
+const appointment: Entry = {
+  date: "Mi 16.12.",
+  title: "Kinderarzt, U-Untersuchung",
+  owner: null,
+  after: "Organisiert: du · dabei: anderer Elternteil",
+  note: null,
+  times: "Ereignis 09:30 · erfasst 11:05",
+  flag: null,
+  change: null,
+};
+const entries = withAppointment ? [...baseEntries.slice(0, 2), appointment, baseEntries[2]] : baseEntries;
+const label = withAppointment
+  ? "Vorschau eines Protokolls mit Beispieldaten: vier Einträge im Dezember 2026, jeweils mit Ereigniszeit und Erfassungszeit, eine sichtbare Änderung, ein Arzttermin mit Angabe, wer ihn organisiert hat und wer dabei war, und ein als Nachtrag markierter Eintrag."
+  : "Vorschau eines Protokolls mit Beispieldaten: drei Einträge im Dezember 2026, jeweils mit Ereigniszeit und Erfassungszeit, eine sichtbare Änderung und ein als Nachtrag markierter Eintrag.";
+---
+<figure class="log-fig">
+  <figcaption class="log-tag">Vorschau <span>Beispieldaten</span></figcaption>
+  <div class="log" role="img" aria-label={label}>
+    <div class="log-head">
+      <span>Protokoll</span>
+      <span class="log-month">Dezember 2026</span>
+    </div>
+    <ol class="log-list">
+      {entries.map((e) => (
+        <li class="log-item">
+          <span class="log-date">{e.date}</span>
+          <div class="log-body">
+            <p class="log-title">
+              {e.title}
+              {e.flag && <span class="log-flag">{e.flag}</span>}
+            </p>
+            <p class="log-after">{e.owner && <span class="log-mark" data-owner={e.owner}></span>}{e.after}</p>
+            {e.note && <p class="log-note">{e.note}</p>}
+            <p class="log-times">{e.times}</p>
+            {e.change && <p class="log-change">{e.change}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</figure>
+
+<style>
+  .log-fig { margin: 0; display: grid; gap: 12px; justify-items: start; }
+  .log-tag {
+    display: inline-flex;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    border: 1.5px solid var(--ink);
+    padding: 4px 9px;
+    background: var(--sheet);
+  }
+  .log-tag span { font-weight: 500; color: var(--ink-soft); }
+  .log {
+    width: 100%;
+    border: 1.5px solid var(--ink);
+    background: var(--sheet);
+  }
+  .log-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 14px;
+    border-bottom: 1.5px solid var(--ink);
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .log-month { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .log-list { list-style: none; margin: 0; padding: 0; }
+  .log-item {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--line);
+  }
+  .log-item:first-child { border-top: 0; }
+  .log-date { font-size: 14px; font-weight: 800; }
+  .log-body p { margin: 0; }
+  .log-title { font-weight: 800; font-size: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .log-flag {
+    font-size: 12px;
+    font-weight: 800;
+    border: 1.5px solid var(--ink);
+    padding: 1px 6px;
+  }
+  .log-after, .log-note { font-size: 14px; margin-top: 2px !important; }
+  .log-mark {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 6px;
+  }
+  .log-mark[data-owner="me"] { background: var(--me); }
+  .log-mark[data-owner="other"] { background: var(--other); }
+  .log-times { font-size: 13px; color: var(--ink-soft); margin-top: 4px !important; }
+  .log-change {
+    font-size: 13px;
+    margin-top: 6px !important;
+    padding: 6px 8px;
+    border: 1px dashed var(--ink-soft);
+  }
+</style>

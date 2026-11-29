@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/theme-warm.css";
+---
+<Base title="Impressum | Nightshare" description="Impressum von Nightshare, einem Projekt von Awesome Apps." noindex theme="warm" icon="/nightshare-icon.svg">
+  <header slot="header" class="legal-top">
+    <a class="legal-brand" href="/"><img src="/nightshare-icon.svg" alt="" width="30" height="30" />Nightshare</a>
+  </header>
+  <main class="legal">
+    <h1>Impressum</h1>
+    <p>Angaben gemäß § 5 DDG</p>
+    <p>Florian Erwerth<br />Brudermühlstraße 18<br />81371 München<br />Deutschland</p>
+    <p>E-Mail: <a href="mailto:erwerthflorian@outlook.de">erwerthflorian@outlook.de</a></p>
+    <p>Nightshare ist ein Projekt von <a href="https://awesomeapps.fun">Awesome Apps</a>.</p>
+    <p class="back"><a href="/">Zurück zur Startseite</a></p>
+  </main>
+</Base>
+
+<style>
+  .legal { max-width: 720px; margin: 0 auto; padding: 40px var(--pad) 80px; }
+  .legal h1 { margin: 0 0 8px; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; }
+  .legal h2 { margin: 36px 0 8px; font-size: 22px; line-height: 1.2; }
+  .legal p, .legal li { font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+  .legal p { margin: 0 0 12px; }
+  .legal ul { margin: 0 0 12px; padding-left: 20px; }
+  .legal .stand { font-size: 14px; }
+  .legal .back { margin-top: 40px; }
+</style>
+<style>
+  .legal-top { max-width: 1280px; margin: 0 auto; padding: 20px var(--pad) 0; }
+  .legal-brand { display: inline-flex; align-items: center; gap: 10px; font-family: "Fraunces Soft", Georgia, serif; font-weight: 500; font-size: 20px; text-decoration: none; color: var(--ink); }
+  .legal-brand img { border-radius: 22.5%; }
+</style>

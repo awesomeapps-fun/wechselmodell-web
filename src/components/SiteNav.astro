@@ -1,0 +1,101 @@
+---
+interface NavLink { href: string; label: string }
+interface Props {
+  /** Ziel des Knopfs rechts. */
+  href?: string;
+  /** Links zu den Abschnitten links neben dem Knopf; erst ab 900px sichtbar. */
+  links?: NavLink[];
+  /** App-Icon links neben der Wortmarke. */
+  icon?: string;
+}
+const { href = "#warteliste", links = [], icon } = Astro.props;
+---
+<header class="site-nav">
+  <div class="site-nav-in">
+    <a class="site-nav-brand" href="/">{icon && <img class="site-nav-icon" src={icon} alt="" width="30" height="30" />}Nightshare</a>
+    <div class="site-nav-end">
+      {links.length > 0 && (
+        <nav class="site-nav-links" aria-label="Abschnitte">
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        </nav>
+      )}
+      <a class="site-nav-cta" href={href}>Warteliste</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-nav-in {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 8px var(--pad);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .site-nav-brand {
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .site-nav-icon {
+    display: block;
+    width: 30px;
+    height: 30px;
+    border-radius: 22.5%;
+  }
+  .site-nav-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .site-nav-links { display: none; }
+  .site-nav-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 800;
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .site-nav-cta:hover { background: #343c4b; }
+  @media (min-width: 900px) {
+    .site-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-right: 6px;
+    }
+    .site-nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 14px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      color: var(--ink-soft);
+    }
+    .site-nav-links a:hover { color: var(--ink); background: var(--line); }
+  }
+  @media (min-width: 1024px) {
+    .site-nav-in { padding-top: 14px; padding-bottom: 14px; }
+    .site-nav-brand { font-size: 20px; }
+    .site-nav-cta { min-height: 42px; padding: 0 20px; font-size: 16px; }
+  }
+</style>

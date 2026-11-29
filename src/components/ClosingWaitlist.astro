@@ -1,0 +1,40 @@
+---
+import Waitlist from "./Waitlist.astro";
+
+interface Props {
+  idPrefix?: string;
+  title?: string;
+  lead?: string;
+  /** Freiwillige Fragen: true = Modell und Zahlung, "pay" = nur Zahlung, false = keine. */
+  questions?: boolean | "pay";
+}
+const {
+  idPrefix = "wait",
+  title = "Die App zählt jede Nacht mit.",
+  lead = "Nightshare gibt es noch nicht. Trag dich ein, dann schreiben wir dir, wenn die App startet.",
+  questions = true,
+} = Astro.props;
+---
+<div class="closing">
+  <Waitlist
+    idPrefix={idPrefix}
+    size="closing"
+    title={title}
+    lead={lead}
+    questions={questions}
+  />
+</div>
+
+<style>
+  .closing {
+    max-width: calc(1280px - 2 * var(--pad));
+    margin: 72px auto 0;
+    padding: 56px var(--pad) 72px;
+    border-top: 1.5px solid var(--ink);
+    width: calc(100% - 2 * var(--pad));
+    padding-inline: 0;
+  }
+  @media (min-width: 1024px) {
+    .closing { margin-top: 112px; padding-top: 96px; padding-bottom: 120px; }
+  }
+</style>

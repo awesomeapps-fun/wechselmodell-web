@@ -1,0 +1,61 @@
+---
+import "../styles/global.css";
+import { SITE_NAME, PUBLISHER } from "../lib/config";
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Optionales Seiten-Theme, z. B. "warm" (Startseite und Unterseiten). */
+  theme?: "warm";
+  /** App-Icon als Favicon und klein in der Fußzeile; ohne Angabe gilt /favicon.svg. */
+  icon?: string;
+}
+const { title, description, noindex = false, theme, icon } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+<!doctype html>
+<html lang="de" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={theme === "warm" ? "#FBF6EF" : "#FAFAF7"} />
+    <link rel="icon" href={icon ?? "/favicon.svg"} type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {theme === "warm" ? (
+      <Fragment>
+        <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/fraunces-soft-latin.woff2" as="font" type="font/woff2" crossorigin />
+      </Fragment>
+    ) : (
+      <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <slot name="header">
+      <header class="top">
+        <a class="brand" href="/">Nightshare</a>
+        <span class="tagline">Betreuungsanteil-Rechner</span>
+      </header>
+    </slot>
+    <slot />
+    <footer class="foot">
+      <nav aria-label="Rechtliches">
+        <a href="/impressum">Impressum</a>
+        <a href="/datenschutz">Datenschutz</a>
+      </nav>
+      <p>{icon && <img class="foot-icon" src={icon} alt="" width="20" height="20" />}Nightshare ist ein Projekt von <a href={PUBLISHER.url}>{PUBLISHER.name}</a>.</p>
+    </footer>
+  </body>
+</html>

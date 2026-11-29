@@ -1,0 +1,869 @@
+---
+// Feature-Tour der Startseite: Übersicht links als Leiste mit Scroll-Spy, rechts eine Sektion pro Funktion.
+// Alle Visuals sind Vorschauen mit Beispieldaten.
+import LogPreview from "./LogPreview.astro";
+import { WEEKDAYS_DE, monthCells, countMonth, shares, patternFor } from "../lib/share";
+
+interface Props {
+  /** Anker-ID des Abschnitts. */
+  id?: string;
+}
+const { id = "inhalte" } = Astro.props;
+
+const NB = " ";
+const features = [
+  {
+    slug: "naechte",
+    label: "Nächte",
+    title: "Jede Nacht mit einem Tipp",
+    more: { href: "#warum", label: "Warum Nächte zählen" },
+    text: "Am Anfang wählst du euren Rhythmus, zum Beispiel 2-2-5-5 oder eine Woche im Wechsel. Nightshare füllt damit den Kalender. Schläft dein Kind an einem Abend woanders als geplant, tippst du den Tag einmal um. Das klappt auch für mehrere Kinder.",
+  },
+  {
+    slug: "anteil",
+    label: "Anteil",
+    title: "Dein Anteil, Monat für Monat",
+    text: "Wie viele Nächte waren es wirklich bei dir? Nightshare zählt Übernachtungen und stellt deinen Anteil laut Plan neben den tatsächlichen, für den Monat und fürs Jahr. Ferien und Feiertage stehen getrennt, Krankheitstage zählen mit. Die Marken bei 30 und 50" + NB + "% zeigen, wo du gerade stehst, immer als Richtwert.",
+  },
+  {
+    slug: "uebergaben",
+    label: "Übergaben",
+    title: "Übergaben, wie sie wirklich liefen",
+    text: "Nach jeder Übergabe hältst du fest, wie sie gelaufen ist: pünktlich, verspätet, ausgefallen oder getauscht. Eine kurze Notiz oder ein Foto kannst du dazulegen. So musst du dich später nicht auf dein Gedächtnis verlassen.",
+  },
+  {
+    slug: "ausgaben",
+    label: "Ausgaben",
+    title: "Kosten fürs Kind fair teilen",
+    text: "Du trägst Betrag und Kategorie ein, legst ein Foto vom Kassenzettel dazu und wählst, wer bezahlt hat. Passt keine Kategorie, legst du eine eigene an. Am Monatsende siehst du, wer wem wie viel schuldet.",
+  },
+  {
+    slug: "protokoll",
+    label: "Protokoll",
+    title: "Ein Protokoll mit zwei Uhrzeiten",
+    text: "Jeder Eintrag zeigt, wann etwas passiert ist und wann du es notiert hast. Trägst du etwas erst nach mehr als 24 Stunden ein, ist es als Nachtrag markiert. Änderungen überschreiben nichts, der alte Stand bleibt im Verlauf. Arzttermine und Elternabende kommen auch hinein, mit der Angabe, wer sie organisiert hat und wer dabei war.",
+  },
+  {
+    slug: "pdf",
+    label: "PDF",
+    title: "Alles in einem PDF",
+    text: "Steht ein Gespräch beim Jugendamt oder in der Beratung an, wählst du Zeitraum und Kind. Nightshare macht daraus ein sachliches PDF mit Anteil, Kalender, Übergaben, Ausgaben und Protokoll, samt allen Zeitstempeln und Änderungen.",
+  },
+];
+const num = (i: number) => String(i + 1).padStart(2, "0");
+
+// 1) Nächte: zwei Wochen aus dem Dezember 2026 im 2-2-5-5-Rhythmus (wie im Handy), ein Tag umgetippt.
+const plan = { pattern: patternFor("2-2-5-5"), overrides: {} };
+const FLIP_DAY = 17;
+const twoWeeks = monthCells(plan, 2026, 11).cells
+  .filter((c) => c.day >= 7 && c.day <= 20)
+  .map((c) => (c.day === FLIP_DAY ? { ...c, owner: c.owner === "me" ? "other" : "me", flipped: true } : { ...c, flipped: false }));
+const flipped = twoWeeks.find((c) => c.flipped)!;
+const twoMe = twoWeeks.filter((c) => c.owner === "me").length;
+const twoOther = twoWeeks.length - twoMe;
+const nightsLabel =
+  "Vorschau eines Kalenders mit Beispieldaten: 7. bis 20. Dezember 2026 im Rhythmus 2-2-5-5, " +
+  twoMe + " Nächte bei dir und " + twoOther + " beim anderen Elternteil. Der " + flipped.day + ". Dezember ist umgetippt und jetzt " +
+  (flipped.owner === "me" ? "bei dir" : "beim anderen Elternteil") + ".";
+
+// 2) Anteil: Beispielwerte.
+const sharePlan = 50;
+const shareReal = 46;
+
+// 4) Ausgaben: 50/50-Teilung, Beträge in Cent.
+const expenses = [
+  { title: "Winterschuhe", cat: "Kleidung", own: false, cents: 4990, payer: "me", photo: true },
+  { title: "Klassenfahrt", cat: "Schule", own: false, cents: 12000, payer: "other", photo: true },
+  { title: "Brotdose", cat: "Kita", own: true, cents: 1290, payer: "me", photo: false },
+];
+const euro = (cents: number) => (cents / 100).toFixed(2).replace(".", ",") + NB + "€";
+const total = expenses.reduce((s, e) => s + e.cents, 0);
+const paidMe = expenses.filter((e) => e.payer === "me").reduce((s, e) => s + e.cents, 0);
+const balance = total / 2 - paidMe; // > 0: du schuldest dem anderen Elternteil
+const balanceText = balance > 0 ? "Du an den anderen Elternteil" : balance < 0 ? "Der andere Elternteil an dich" : "Alles ausgeglichen";
+const expensesLabel =
+  "Vorschau einer Ausgabenliste mit Beispieldaten für Dezember 2026: " +
+  expenses.map((e) => e.title + ", " + e.cat + ", " + euro(e.cents) + ", bezahlt von " + (e.payer === "me" ? "dir" : "dem anderen Elternteil")).join("; ") +
+  ". Bei hälftiger Teilung offen: " + balanceText + " " + euro(Math.abs(balance)) + ".";
+
+// 6) PDF: September bis November 2026 im selben Rhythmus.
+const pdfMonths = [8, 9, 10].map((m) => ({ m, ...monthCells(plan, 2026, m) }));
+const pdfNights = [8, 9, 10].map((m) => countMonth(plan, 2026, m)).reduce((a, n) => ({ me: a.me + n.me, other: a.other + n.other }), { me: 0, other: 0 });
+const pdfPct = shares(pdfNights);
+const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+---
+<section class="tour" id={id} aria-labelledby="tour-title" data-tour>
+  <header class="tour-head">
+    <h2 id="tour-title">Geplante Inhalte von Nightshare</h2>
+    <p class="tour-lead">Sechs Funktionen soll die erste Version haben. Sie kommen aus dem, was Eltern im Wechselmodell in Foren am häufigsten beschäftigt.</p>
+    <p class="tour-note">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="6.4" r="1.05" fill="currentColor"/></svg>
+      Funktionsumfang und Aussehen sind noch nicht final und können sich bis zum Start ändern.
+    </p>
+  </header>
+
+  <div class="tour-body">
+    <nav class="tour-nav" aria-label="Funktionen">
+      <ol class="tour-steps">
+        {features.map((f, i) => (
+          <li>
+            <a class="tour-link" href={"#feature-" + f.slug} data-tour-link>
+              <span class="tour-dot" aria-hidden="true"></span>
+              <span class="tour-num" aria-hidden="true">{num(i)}</span>
+              <span class="tour-label">{f.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="tour-list">
+      {features.map((f, i) => (
+        <article class="feat" id={"feature-" + f.slug} aria-labelledby={"feature-" + f.slug + "-title"}>
+          <div class="feat-copy">
+            <p class="feat-num" aria-hidden="true">{num(i)}</p>
+            <h3 id={"feature-" + f.slug + "-title"}>{f.title}</h3>
+            <p class="feat-text">{f.text}</p>
+            {f.more && (
+              <a class="feat-more" href={f.more.href}>
+                {f.more.label}
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            )}
+          </div>
+
+          <div class="feat-stage">
+            {f.slug === "naechte" && (
+              <figure class="viz">
+                <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
+                <div class="vcard" role="img" aria-label={nightsLabel}>
+                  <div aria-hidden="true">
+                    <div class="v-head">
+                      <div>
+                        <p class="v-kicker">Kalender</p>
+                        <p class="v-title">Dezember 2026</p>
+                      </div>
+                      <span class="v-chip">Rhythmus 2-2-5-5</span>
+                    </div>
+                    <div class="v-seg"><span class="is-on">Kind 1</span><span>Kind 2</span></div>
+                    <div class="n-wd">{WEEKDAYS_DE.map((d) => <span>{d}</span>)}</div>
+                    <div class="n-grid">
+                      {twoWeeks.map((c) => (
+                        <span class:list={["n-day", c.flipped && "is-flipped"]} data-owner={c.owner}>
+                          {c.day}
+                          {c.flipped && (
+                            <svg class="n-flip" viewBox="0 0 16 16" width="11" height="11"><path d="M3 6.5A5 5 0 0 1 12.2 5M13 9.5A5 5 0 0 1 3.8 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.6 2.2v3h-3M3.4 13.8v-3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                    <p class="n-note">
+                      <span class="n-note-ic">
+                        <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 6.5A5 5 0 0 1 12.2 5M13 9.5A5 5 0 0 1 3.8 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.6 2.2v3h-3M3.4 13.8v-3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                      Do {flipped.day}.12. umgetippt: jetzt {flipped.owner === "me" ? "bei dir" : "beim anderen"}
+                    </p>
+                    <p class="v-legend">
+                      <span><i class="dot is-me"></i>bei dir · {twoMe}</span>
+                      <span><i class="dot is-other"></i>beim anderen · {twoOther}</span>
+                    </p>
+                  </div>
+                </div>
+              </figure>
+            )}
+
+            {f.slug === "anteil" && (
+              <figure class="viz">
+                <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
+                <div class="vcard" role="img" aria-label={"Vorschau des Anteils mit Beispieldaten für 2026: laut Plan " + sharePlan + " Prozent der Nächte bei dir, tatsächlich " + shareReal + " Prozent. Marken bei 30 und 50 Prozent. Ferien getrennt: 6 Nächte bei dir, 8 beim anderen Elternteil."}>
+                  <div aria-hidden="true">
+                    <div class="v-head">
+                      <div>
+                        <p class="v-kicker">Anteil</p>
+                        <p class="v-title">2026</p>
+                      </div>
+                      <div class="v-seg v-seg--sm"><span>Monat</span><span class="is-on">Jahr</span></div>
+                    </div>
+                    <div class="s-rows">
+                      {[["Laut Plan", sharePlan], ["Tatsächlich", shareReal]].map(([label, v]) => (
+                        <div class="s-row">
+                          <p class="s-label"><span>{label}</span><strong>{v}&nbsp;%</strong></p>
+                          <div class="s-bar">
+                            <span class="s-me" style={"width:" + v + "%"}></span>
+                            <span class="s-tick" style="left:30%"></span>
+                            <span class="s-tick" style="left:50%"></span>
+                          </div>
+                        </div>
+                      ))}
+                      <div class="s-scale"><span style="left:30%">30&nbsp;%</span><span style="left:50%">50&nbsp;%</span></div>
+                    </div>
+                    <p class="s-holiday">
+                      <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                      <span>Ferien: 6 Nächte bei dir, 8 beim anderen</span>
+                    </p>
+                    <p class="v-legend">
+                      <span><i class="dot is-me"></i>bei dir</span>
+                      <span><i class="dot is-other"></i>beim anderen</span>
+                      <span class="v-legend-end">Richtwert</span>
+                    </p>
+                  </div>
+                </div>
+              </figure>
+            )}
+
+            {f.slug === "uebergaben" && (
+              <figure class="viz">
+                <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
+                <div class="vcard" role="img" aria-label="Vorschau einer Übergabe mit Beispieldaten: Montag, 14. Dezember, geplant 17 Uhr. Gewählt ist verspätet, tatsächlich 17:40 Uhr, mit der Notiz: Abholung erst nach dem Training.">
+                  <div aria-hidden="true">
+                    <div class="v-head">
+                      <div>
+                        <p class="v-kicker">Übergabe Mo 14.12.</p>
+                        <p class="v-title">geplant 17:00</p>
+                      </div>
+                      <span class="v-chip"><i class="dot is-me"></i>ab heute Nacht bei dir</span>
+                    </div>
+                    <div class="h-status">
+                      <span>pünktlich</span><span class="is-on">verspätet</span><span>ausgefallen</span><span>getauscht</span>
+                    </div>
+                    <div class="h-field">
+                      <span class="h-field-label">Tatsächlich</span>
+                      <strong>17:40</strong>
+                    </div>
+                    <div class="h-field h-field--note">
+                      <span class="h-field-label">Notiz</span>
+                      <span>Abholung erst nach dem Training</span>
+                    </div>
+                    <span class="h-photo">
+                      <svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+                      Foto dazulegen
+                    </span>
+                  </div>
+                </div>
+              </figure>
+            )}
+
+            {f.slug === "ausgaben" && (
+              <figure class="viz">
+                <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
+                <div class="vcard" role="img" aria-label={expensesLabel}>
+                  <div aria-hidden="true">
+                    <div class="v-head">
+                      <div>
+                        <p class="v-kicker">Ausgaben</p>
+                        <p class="v-title">Dezember 2026</p>
+                      </div>
+                      <span class="v-chip">Teilung 50/50</span>
+                    </div>
+                    <ul class="e-list">
+                      {expenses.map((e) => (
+                        <li class="e-item">
+                          <div class="e-main">
+                            <p class="e-title">
+                              {e.title}
+                              {e.photo && (
+                                <span class="e-receipt" title="Kassenzettel">
+                                  <svg viewBox="0 0 24 24" width="13" height="13"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                                  Beleg
+                                </span>
+                              )}
+                            </p>
+                            <p class="e-meta">
+                              <span class:list={["e-cat", e.own && "is-own"]}>{e.cat}{e.own && <em> · eigene</em>}</span>
+                              <span><i class:list={["dot", e.payer === "me" ? "is-me" : "is-other"]}></i>{e.payer === "me" ? "du" : "anderer"}</span>
+                            </p>
+                          </div>
+                          <strong class="e-amount">{euro(e.cents)}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                    <div class="e-sum">
+                      <div>
+                        <p class="e-sum-title">Offener Ausgleich Dezember</p>
+                        <p class="e-sum-sub">{balanceText}</p>
+                      </div>
+                      <strong>{euro(Math.abs(balance))}</strong>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+            )}
+
+            {f.slug === "protokoll" && <LogPreview withAppointment />}
+
+            {f.slug === "pdf" && (
+              <figure class="viz">
+                <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
+                <div class="pdf" role="img" aria-label={"Vorschau einer PDF-Seite mit Beispieldaten: Nightshare, Übersicht vom 1. September bis 30. November 2026, Anteil " + pdfPct.me + " Prozent der Nächte bei dir, Kalender der drei Monate, darunter Übergaben, Ausgaben und Protokoll mit Zeitstempeln."}>
+                  <div class="pdf-page" aria-hidden="true">
+                    <div class="pdf-top">
+                      <img src="/nightshare-icon.svg" alt="" width="18" height="18" />
+                      <span>Nightshare · Übersicht 01.09.–30.11.2026</span>
+                    </div>
+                    <p class="pdf-sub">Kind 1 · erstellt am 01.12.2026, 09:14</p>
+
+                    <p class="pdf-h">Anteil an den Nächten</p>
+                    <div class="pdf-share">
+                      <strong>{pdfPct.me}&nbsp;%</strong>
+                      <span class="pdf-bar"><span style={"width:" + pdfPct.me + "%"}></span></span>
+                    </div>
+                    <p class="pdf-small">{pdfNights.me} Nächte bei dir, {pdfNights.other} beim anderen · Richtwert</p>
+
+                    <p class="pdf-h">Kalender</p>
+                    <div class="pdf-cals">
+                      {pdfMonths.map((pm) => (
+                        <div class="pdf-cal">
+                          <span class="pdf-cal-m">{MONTH_SHORT[pm.m]}</span>
+                          <div class="pdf-cal-grid">
+                            {Array.from({ length: pm.lead }).map(() => <i></i>)}
+                            {pm.cells.map((c) => <i data-owner={c.owner}></i>)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {["Übergaben", "Ausgaben", "Protokoll"].map((h, k) => (
+                      <div class="pdf-sec">
+                        <p class="pdf-h">{h}</p>
+                        <span class="pdf-line" style={"width:" + [92, 84, 88][k] + "%"}></span>
+                        <span class="pdf-line" style={"width:" + [70, 58, 76][k] + "%"}></span>
+                      </div>
+                    ))}
+                    <p class="pdf-foot">Seite 1 von 6 · mit allen Zeitstempeln und Änderungen</p>
+                  </div>
+                </div>
+              </figure>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Scroll-Spy: hebt in der Leiste die Funktion hervor, die gerade im Blick ist. Ohne JS springen die Links nur.
+  const tour = document.querySelector<HTMLElement>("[data-tour]");
+  const links = tour ? Array.from(tour.querySelectorAll<HTMLAnchorElement>("[data-tour-link]")) : [];
+  const steps = tour?.querySelector<HTMLElement>(".tour-steps");
+  if (tour && steps && links.length && "IntersectionObserver" in window) {
+    const ids = links.map((a) => decodeURIComponent(a.hash.slice(1)));
+    let lockUntil = 0;
+    const setActive = (id: string) => {
+      const i = ids.indexOf(id);
+      if (i < 0) return;
+      links.forEach((a, k) => {
+        if (k === i) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+        a.classList.toggle("is-past", k < i);
+      });
+      steps.style.setProperty("--step", String(i));
+    };
+    tour.classList.add("has-spy");
+    setActive(ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0]);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < lockUntil) return;
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      // Ein schmales Band knapp über der Mitte des Fensters entscheidet, welche Funktion aktiv ist.
+      { rootMargin: "-38% 0px -56% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    // Beim Klick sofort hervorheben und die Abschnitte, über die der weiche Sprung gleitet, nicht aufblinken lassen.
+    links.forEach((a, k) =>
+      a.addEventListener("click", () => {
+        lockUntil = Date.now() + 1200;
+        setActive(ids[k]);
+      }),
+    );
+    window.addEventListener("scrollend", () => { lockUntil = 0; });
+  }
+</script>
+
+<style>
+  .tour {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 72px var(--pad) 0;
+  }
+  .tour-head { max-width: 60ch; margin-bottom: 28px; }
+  .tour h2 {
+    margin: 0 0 10px;
+    font-size: 32px;
+    line-height: 1.12;
+  }
+  .tour-lead { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink-soft); }
+  /* Ruhiger Hinweis: Vorschau, noch nicht final. */
+  .tour-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .tour-note svg { flex: none; margin-top: 1px; color: var(--primary); }
+
+  /* Übersicht: am Handy umbrechende Pillen, ab 1024px eine Leiste mit Linie und Punkten. */
+  .tour-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tour-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px 0 12px;
+    border-radius: 999px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tour-dot { display: none; }
+  .tour-num {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tour-list { display: grid; gap: 64px; margin-top: 44px; }
+  .feat { display: grid; gap: 22px; scroll-margin-top: 110px; }
+  .feat-copy { max-width: 56ch; }
+  .feat-num {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--primary);
+  }
+  .feat h3 {
+    margin: 0 0 12px;
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  .feat-text { margin: 0; color: var(--ink-soft); line-height: 1.55; }
+  /* Sekundärer Link wie der Ghost-Knopf im Hero, nur kleiner. */
+  .feat-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    min-height: 40px;
+    padding: 0 16px 0 18px;
+    border-radius: 999px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: box-shadow 200ms ease-out, transform 200ms ease-out;
+  }
+  .feat-more svg { transition: transform 200ms ease-out; }
+  .feat-more:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .feat-more:hover svg { transform: translateX(2px); }
+
+  /* Bühne: warme Fläche mit Pfirsich-Glühen, darauf die Vorschau-Karte. */
+  .feat-stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: 20px 14px 24px;
+    border-radius: 28px;
+    background:
+      radial-gradient(70% 60% at 70% 30%, rgba(247, 196, 160, 0.4), rgba(247, 196, 160, 0) 100%),
+      radial-gradient(60% 60% at 20% 90%, rgba(250, 220, 190, 0.5), rgba(250, 220, 190, 0) 100%),
+      var(--tint);
+  }
+  .feat-stage > :global(*) { width: 100%; max-width: 440px; }
+
+  .viz { margin: 0; display: grid; gap: 12px; justify-items: start; }
+  .viz-tag {
+    display: inline-flex;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 253, 249, 0.9);
+    box-shadow: var(--shadow-sm);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .viz-tag span { font-weight: 500; color: var(--ink-soft); }
+
+  .vcard {
+    width: 100%;
+    padding: 18px;
+    border-radius: 24px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-float);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .vcard p { margin: 0; }
+  .v-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px 12px;
+    margin-bottom: 14px;
+  }
+  /* Titel bleibt einzeilig; ist es zu eng, rutscht die Plakette darunter. */
+  .v-head > div:first-child { flex: 1 0 auto; }
+  .v-kicker, .v-title { white-space: nowrap; }
+  .v-kicker { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .v-title { font-family: var(--display); font-weight: 500; font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
+  .v-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--tint);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .v-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: var(--tint);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .v-seg span { padding: 5px 12px; border-radius: 999px; color: var(--ink-soft); }
+  .v-seg .is-on { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px rgba(74, 48, 28, 0.12); }
+  .v-seg--sm { margin-bottom: 0; flex: none; }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: 0;
+  }
+  .dot.is-me { background: var(--me); }
+  .dot.is-other { background: var(--other); }
+  .v-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 14px !important;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .v-legend-end { margin-left: auto; font-weight: 600; }
+
+  /* 1) Nächte */
+  .n-wd, .n-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .n-wd span { text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-soft); padding-bottom: 4px; }
+  .n-day {
+    position: relative;
+    height: 44px;
+    padding: 5px 6px;
+    border-radius: 11px;
+    background: var(--tint);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .n-day::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    height: 6px;
+    border-radius: 999px;
+  }
+  .n-day[data-owner="me"]::after { background: var(--me); }
+  .n-day[data-owner="other"]::after { background: var(--other); }
+  .n-day.is-flipped { background: var(--sheet); box-shadow: inset 0 0 0 2px var(--primary), 0 4px 10px -4px rgba(27, 42, 94, 0.35); }
+  .n-flip { position: absolute; top: 5px; right: 5px; color: var(--primary); }
+  .n-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px !important;
+    padding: 6px 12px 6px 6px;
+    border-radius: 999px;
+    background: var(--primary-tint);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .n-note-ic {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--sheet);
+  }
+
+  /* 2) Anteil */
+  .s-rows { display: grid; gap: 14px; }
+  .s-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px !important; color: var(--ink-soft); font-weight: 600; }
+  .s-label strong { font-family: var(--display); font-weight: 500; font-size: 24px; color: var(--ink); letter-spacing: -0.01em; }
+  .s-bar { position: relative; height: 12px; border-radius: 999px; background: var(--other); overflow: hidden; }
+  .s-me { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--me); }
+  .s-tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255, 253, 249, 0.95); }
+  .s-scale { position: relative; height: 14px; margin-top: -8px; }
+  .s-scale span { position: absolute; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+  .s-holiday {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px !important;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--tint);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .s-holiday svg { flex: none; color: var(--ink-soft); }
+
+  /* 3) Übergaben */
+  .h-status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+  .h-status span {
+    padding: 9px 0;
+    border-radius: 999px;
+    background: var(--tint);
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .h-status .is-on { background: var(--primary); color: var(--paper); }
+  .h-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+    margin-bottom: 8px;
+  }
+  .h-field strong { font-weight: 700; }
+  .h-field--note { display: grid; gap: 2px; }
+  .h-field-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .h-photo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 4px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--tint);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  /* 4) Ausgaben */
+  .e-list { list-style: none; margin: 0; padding: 0; }
+  .e-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+  }
+  .e-item:first-child { border-top: 0; padding-top: 0; }
+  .e-main { min-width: 0; }
+  .e-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; }
+  .e-receipt {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px 2px 6px;
+    border-radius: 999px;
+    background: var(--tint);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .e-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px !important; font-size: 12.5px; color: var(--ink-soft); }
+  .e-cat em { font-style: normal; color: var(--primary); font-weight: 600; }
+  .e-amount { flex: none; font-weight: 700; white-space: nowrap; }
+  .e-sum {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--primary-tint);
+  }
+  .e-sum-title { font-weight: 700; }
+  .e-sum-sub { font-size: 12.5px; color: var(--ink-soft); }
+  .e-sum strong { font-family: var(--display); font-weight: 500; font-size: 22px; color: var(--primary); white-space: nowrap; }
+
+  /* 6) PDF: Papier mit zweiter Seite dahinter. */
+  .pdf { position: relative; width: 100%; max-width: 340px; justify-self: center; padding: 6px 10px 12px 0; }
+  .pdf::before {
+    content: "";
+    position: absolute;
+    inset: 16px 0 0 16px;
+    border-radius: 12px;
+    background: #f7f1e8;
+    box-shadow: var(--shadow-sm);
+    transform: rotate(3deg);
+  }
+  .pdf-page {
+    position: relative;
+    aspect-ratio: 1 / 1.32;
+    padding: 18px 18px 14px;
+    border-radius: 12px;
+    background: #fffefb;
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    font-size: 10px;
+    line-height: 1.3;
+    overflow: hidden;
+  }
+  .pdf-page p { margin: 0; }
+  .pdf-top { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 11px; }
+  .pdf-top img { border-radius: 22.5%; flex: none; }
+  .pdf-sub { margin-top: 3px !important; color: var(--ink-soft); font-size: 9.5px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .pdf-h { margin-top: 10px !important; margin-bottom: 4px !important; font-weight: 700; font-size: 10px; }
+  .pdf-share { display: flex; align-items: center; gap: 10px; }
+  .pdf-share strong { font-family: var(--display); font-weight: 500; font-size: 20px; line-height: 1; }
+  .pdf-bar { flex: 1; height: 7px; border-radius: 999px; background: var(--other); overflow: hidden; }
+  .pdf-bar span { display: block; height: 100%; border-radius: 999px; background: var(--me); }
+  .pdf-small { margin-top: 3px !important; color: var(--ink-soft); font-size: 9px; }
+  .pdf-cals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pdf-cal-m { display: block; font-size: 8.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 2px; }
+  .pdf-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.5px; }
+  .pdf-cal-grid i { aspect-ratio: 1; border-radius: 1.5px; }
+  .pdf-cal-grid i[data-owner="me"] { background: var(--me); }
+  .pdf-cal-grid i[data-owner="other"] { background: var(--other); opacity: 0.75; }
+  .pdf-sec { display: grid; gap: 4px; }
+  .pdf-line { display: block; height: 5px; border-radius: 999px; background: var(--tint-strong); }
+  .pdf-foot { margin-top: auto !important; padding-top: 8px; font-size: 8.5px; color: var(--ink-soft); }
+
+  @media (min-width: 640px) {
+    .feat-stage { padding: 28px 28px 32px; }
+    .vcard { padding: 22px; }
+    .h-status { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .h-status span { font-size: 12.5px; }
+  }
+
+  @media (min-width: 1024px) {
+    .tour { padding-top: 128px; }
+    .tour h2 { font-size: 44px; }
+    .tour-lead { font-size: 19px; }
+    .tour-note { font-size: 15px; margin-top: 18px; }
+    .tour-head { margin-bottom: 56px; }
+    .tour-body {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+    }
+    /* Leiste: sticky unter der schwebenden Nav-Pille. */
+    .tour-nav { position: sticky; top: 112px; }
+    .tour-steps {
+      --row: 52px;
+      --step: 0;
+      position: relative;
+      display: grid;
+      gap: 0;
+    }
+    /* Linie von Punkt 1 bis Punkt 6; die Füllung wächst bis zum aktiven Punkt. */
+    .tour-steps::before,
+    .tour-steps::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: calc(var(--row) / 2);
+      width: 2px;
+      margin-left: -1px;
+      border-radius: 2px;
+    }
+    .tour-steps::before { bottom: calc(var(--row) / 2); background: var(--tint-strong); }
+    .tour-steps::after { height: 0; background: var(--primary); transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .has-spy .tour-steps::after { height: calc(var(--step) * var(--row)); }
+    .tour-link {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 14px auto minmax(0, 1fr);
+      gap: 14px;
+      height: var(--row);
+      min-height: 0;
+      padding: 0 12px 0 0;
+      border-radius: 14px;
+      background: none;
+      box-shadow: none;
+      color: var(--ink-soft);
+      font-size: 17px;
+      transition: color 200ms ease-out;
+    }
+    .tour-link:hover { color: var(--ink); }
+    .tour-dot {
+      display: block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--paper);
+      box-shadow: inset 0 0 0 2px #d6c8b7;
+      transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
+    }
+    .tour-link:hover .tour-dot { box-shadow: inset 0 0 0 2px var(--ink-soft); }
+    .tour-link.is-past .tour-dot { box-shadow: inset 0 0 0 2px var(--primary); }
+    .tour-link[aria-current="true"] { color: var(--ink); font-weight: 700; }
+    .tour-link[aria-current="true"] .tour-num { color: var(--primary); }
+    .tour-link[aria-current="true"] .tour-dot {
+      background: var(--primary);
+      box-shadow: inset 0 0 0 2px var(--primary), 0 0 0 5px var(--primary-tint);
+    }
+    .tour-num { font-size: 13px; }
+
+    .tour-list { margin-top: 0; gap: 120px; }
+    .feat h3 { font-size: 34px; }
+    .feat-text { font-size: 18px; }
+  }
+
+  @media (min-width: 1200px) {
+    .tour-body { grid-template-columns: 220px minmax(0, 1fr); gap: 72px; }
+    .feat {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 48px;
+      align-items: center;
+    }
+    .feat h3 { font-size: 32px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tour-steps::after, .tour-link, .tour-dot, .feat-more, .feat-more svg { transition: none !important; }
+  }
+</style>

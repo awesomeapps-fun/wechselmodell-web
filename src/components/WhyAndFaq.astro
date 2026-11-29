@@ -1,0 +1,228 @@
+---
+// Beispielwoche: Übergabe am Donnerstag. Ein Tag zählt für die Nacht danach.
+const exampleWeek = [
+  { d: "Mo", owner: "me" }, { d: "Di", owner: "me" }, { d: "Mi", owner: "me" },
+  { d: "Do", owner: "other" }, { d: "Fr", owner: "other" }, { d: "Sa", owner: "other" }, { d: "So", owner: "other" },
+];
+
+interface Qa { q: string; a: string }
+interface Props {
+  /** Anker-IDs der beiden Abschnitte. */
+  whyId?: string;
+  faqId?: string;
+  whyTitle?: string;
+  /** Ein Absatz oder mehrere. */
+  whyIntro?: string | string[];
+  exampleCaption?: string;
+  whyOutro?: string;
+  faq?: Qa[];
+  /** Kleine Legende der Farben unter der Beispielwoche. */
+  legend?: boolean;
+}
+
+const defaultFaq: Qa[] = [
+  {
+    q: "Wie zählt der Rechner?",
+    a: "Er zählt Übernachtungen. Ein Tag zählt für die Nacht danach: bei wem das Kind abends schläft, der hat diese Nacht. Die große Zahl gilt für den angezeigten Monat, die Einordnung für zwölf Monate ab diesem Monat.",
+  },
+  {
+    q: "Was heißen Residenzmodell, asymmetrisches und paritätisches Wechselmodell?",
+    a: "Im Residenzmodell lebt das Kind überwiegend bei einem Elternteil; der Rechner nimmt dafür weniger als 30 % der Nächte beim anderen an. Im asymmetrischen Wechselmodell betreuen beide Eltern in erheblichem Umfang, aber nicht gleich viel (hier: 30 bis knapp 50 %). Im paritätischen Wechselmodell teilen sich beide die Nächte etwa zur Hälfte. Die Grenzen sind Richtwerte, keine festen Regeln.",
+  },
+  {
+    q: "Rechnet der Rechner Unterhalt aus?",
+    a: "Nein. Er zeigt nur den Betreuungsanteil. Wie viel Unterhalt jemand zahlt, hängt von vielen weiteren Dingen ab und gehört in eine Beratung, zum Beispiel beim Jugendamt oder bei einer Anwältin oder einem Anwalt.",
+  },
+  {
+    q: "Werden meine Eingaben gespeichert?",
+    a: "Nein. Der Rechner läuft nur in deinem Browser. Es gibt keine Cookies und kein Tracking. Daten verlassen die Seite nur, wenn du dich in die Warteliste einträgst.",
+  },
+  {
+    q: "Was ist mit Ferien und Feiertagen?",
+    a: "Eine eigene Ferienaufteilung kommt später. Bis dahin kannst du abweichende Nächte im Monatsblatt einzeln antippen.",
+  },
+  {
+    q: "Was kostet Nightshare?",
+    a: "Die App gibt es noch nicht, und der Preis steht nicht fest. Auf der Warteliste fragen wir freiwillig, ob 6 € im Monat für dich in Frage kämen. Der Rechner hier bleibt kostenlos.",
+  },
+];
+const {
+  whyId,
+  faqId,
+  legend = false,
+  whyTitle = "Warum Übernachtungen zählen",
+  whyIntro = "Wenn es um Betreuungszeit oder Unterhalt geht, wird der Anteil eines Elternteils meist in Übernachtungen gemessen. Nächte lassen sich eindeutig zählen: Das Kind schläft entweder bei dir oder beim anderen Elternteil. Stunden am Nachmittag oder ein gemeinsames Wochenende sind dagegen schwer zu vergleichen.",
+  exampleCaption = "Beispiel: Übergabe am Donnerstagnachmittag. Das Kind schläft Montag bis Mittwoch bei dir und ab Donnerstag beim anderen. Ein Tag zählt für die Nacht danach, also gehört der Donnerstag schon dem anderen: 3 Nächte bei dir, 4 beim anderen.",
+  whyOutro = "Für eine Entscheidung zählt am Ende das ganze Bild, also auch, wer Schule, Arzttermine und Alltag übernimmt. Deshalb ist der Anteil hier ein Richtwert. Er hilft dir, vor einem Gespräch beim Jugendamt, in der Beratung oder beim Anwalt mit einer klaren Zahl zu kommen.",
+  faq = defaultFaq,
+} = Astro.props;
+const introParas = Array.isArray(whyIntro) ? whyIntro : [whyIntro];
+---
+<div class="below">
+  <section class="prose" id={whyId} aria-labelledby="why-title">
+    <h2 id="why-title">{whyTitle}</h2>
+    {introParas.map((t) => <p>{t}</p>)}
+    <figure class="example">
+      <div class="ex-sheet" aria-hidden="true">
+        <p class="ex-head">Beispielwoche</p>
+        <div class="ex-row">
+          {exampleWeek.map((x) => <span class="ex-wd">{x.d}</span>)}
+        </div>
+        <div class="ex-row">
+          {exampleWeek.map((x, i) => (
+            <span class="ex-day" data-owner={x.owner}>{i + 1}</span>
+          ))}
+        </div>
+      </div>
+      {legend && (
+        <p class="ex-legend" aria-hidden="true">
+          <span><span class="ex-dot" data-owner="me"></span>bei dir</span>
+          <span><span class="ex-dot" data-owner="other"></span>beim anderen Elternteil</span>
+        </p>
+      )}
+      <figcaption>{exampleCaption}</figcaption>
+    </figure>
+    <p>{whyOutro}</p>
+  </section>
+
+  <section class="faq" id={faqId} aria-labelledby="faq-title">
+    <h2 id="faq-title">Häufige Fragen</h2>
+    {faq.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </section>
+</div>
+
+<style>
+  .below {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 56px var(--pad) 56px;
+    display: grid;
+    gap: 48px;
+  }
+  .faq {
+    max-width: 68ch;
+  }
+  .example {
+    margin: 4px 0 22px;
+    max-width: 440px;
+  }
+  .ex-sheet {
+    border: 1.5px solid var(--ink);
+    background: var(--sheet);
+    padding: 10px;
+  }
+  .ex-head {
+    margin: 0 0 6px 2px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .ex-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .ex-wd {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--ink-soft);
+    padding-bottom: 3px;
+  }
+  .ex-day {
+    position: relative;
+    height: 44px;
+    border: 1px solid var(--line);
+    padding: 4px 5px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .ex-day::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    bottom: 6px;
+    height: 8px;
+    border-radius: 4px;
+  }
+  .ex-day[data-owner="me"]::after { background: var(--me); }
+  .ex-day[data-owner="other"]::after { background: var(--other); }
+  .ex-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 10px 2px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .ex-legend > span { display: inline-flex; align-items: center; }
+  .ex-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .ex-dot[data-owner="me"] { background: var(--me); }
+  .ex-dot[data-owner="other"] { background: var(--other); }
+  .example figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+  .faq h2 {
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+  }
+  details {
+    border-top: 1px solid var(--line);
+  }
+  details:last-of-type {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 14px 0;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    transform: rotate(45deg);
+  }
+  details[open] summary::after {
+    transform: rotate(-135deg);
+    margin-top: 10px;
+  }
+  details p {
+    margin: 0 0 16px;
+  }
+  @media (min-width: 1024px) {
+    .below {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 64px;
+      padding-top: 88px;
+    }
+  }
+</style>
