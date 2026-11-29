@@ -136,7 +136,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
             {f.slug === "naechte" && (
               <figure class="viz">
                 <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
-                <div class="vcard" role="img" aria-label={nightsLabel}>
+                <div class="vcard app-ui" role="img" aria-label={nightsLabel}>
                   <div aria-hidden="true">
                     <div class="v-head">
                       <div>
@@ -175,7 +175,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
             {f.slug === "anteil" && (
               <figure class="viz">
                 <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
-                <div class="vcard" role="img" aria-label={"Vorschau des Anteils mit Beispieldaten für 2026: laut Plan " + sharePlan + " Prozent der Nächte bei dir, tatsächlich " + shareReal + " Prozent. Marken bei 30 und 50 Prozent. Ferien getrennt: 6 Nächte bei dir, 8 beim anderen Elternteil."}>
+                <div class="vcard app-ui" role="img" aria-label={"Vorschau des Anteils mit Beispieldaten für 2026: laut Plan " + sharePlan + " Prozent der Nächte bei dir, tatsächlich " + shareReal + " Prozent. Marken bei 30 und 50 Prozent. Ferien getrennt: 6 Nächte bei dir, 8 beim anderen Elternteil."}>
                   <div aria-hidden="true">
                     <div class="v-head">
                       <div>
@@ -214,7 +214,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
             {f.slug === "uebergaben" && (
               <figure class="viz">
                 <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
-                <div class="vcard" role="img" aria-label="Vorschau einer Übergabe mit Beispieldaten: Montag, 14. Dezember, geplant 17 Uhr. Gewählt ist verspätet, tatsächlich 17:40 Uhr, mit der Notiz: Abholung erst nach dem Training.">
+                <div class="vcard app-ui" role="img" aria-label="Vorschau einer Übergabe mit Beispieldaten: Montag, 14. Dezember, geplant 17 Uhr. Gewählt ist verspätet, tatsächlich 17:40 Uhr, mit der Notiz: Abholung erst nach dem Training.">
                   <div aria-hidden="true">
                     <div class="v-head">
                       <div>
@@ -246,7 +246,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
             {f.slug === "ausgaben" && (
               <figure class="viz">
                 <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
-                <div class="vcard" role="img" aria-label={expensesLabel}>
+                <div class="vcard app-ui" role="img" aria-label={expensesLabel}>
                   <div aria-hidden="true">
                     <div class="v-head">
                       <div>
@@ -295,7 +295,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
               <figure class="viz">
                 <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
                 <div class="pdf" role="img" aria-label={"Vorschau einer PDF-Seite mit Beispieldaten: Nightshare, Übersicht vom 1. September bis 30. November 2026, Anteil " + pdfPct.me + " Prozent der Nächte bei dir, Kalender der drei Monate, darunter Übergaben, Ausgaben und Protokoll mit Zeitstempeln."}>
-                  <div class="pdf-page" aria-hidden="true">
+                  <div class="pdf-page app-ui" aria-hidden="true">
                     <div class="pdf-top">
                       <img src="/nightshare-icon.svg" alt="" width="18" height="18" />
                       <span>Nightshare · Übersicht 01.09.–30.11.2026</span>
@@ -529,8 +529,9 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
   /* Titel bleibt einzeilig; ist es zu eng, rutscht die Plakette darunter. */
   .v-head > div:first-child { flex: 1 0 auto; }
   .v-kicker, .v-title { white-space: nowrap; }
-  .v-kicker { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
-  .v-title { font-family: var(--display); font-weight: 500; font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
+  /* Wie im Video: Großbuchstaben-Zeile, darunter ein kräftiger Titel. */
+  .v-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+  .v-title { margin-top: 2px !important; font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -0.03em; }
   .v-chip {
     flex: none;
     display: inline-flex;
@@ -580,29 +581,21 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
   /* 1) Nächte */
   .n-wd, .n-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
   .n-wd span { text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-soft); padding-bottom: 4px; }
+  /* Tage als runde, gefüllte Felder wie im App-Kalender aus dem Video. */
   .n-day {
     position: relative;
-    height: 44px;
-    padding: 5px 6px;
-    border-radius: 11px;
-    background: var(--tint);
-    font-size: 12px;
+    display: grid;
+    place-items: center;
+    height: 38px;
+    border-radius: 999px;
+    font-size: 13px;
     font-weight: 700;
     line-height: 1;
   }
-  .n-day::after {
-    content: "";
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    bottom: 6px;
-    height: 6px;
-    border-radius: 999px;
-  }
-  .n-day[data-owner="me"]::after { background: var(--me); }
-  .n-day[data-owner="other"]::after { background: var(--other); }
-  .n-day.is-flipped { background: var(--sheet); box-shadow: inset 0 0 0 2px var(--primary), 0 4px 10px -4px rgba(27, 42, 94, 0.35); }
-  .n-flip { position: absolute; top: 5px; right: 5px; color: var(--primary); }
+  .n-day[data-owner="me"] { background: var(--me); color: #fff; }
+  .n-day[data-owner="other"] { background: var(--other); color: var(--other-ink); }
+  .n-day.is-flipped { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px rgba(27, 42, 94, 0.35); }
+  .n-flip { display: none; }
   .n-note {
     display: inline-flex;
     align-items: center;
@@ -627,7 +620,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
   /* 2) Anteil */
   .s-rows { display: grid; gap: 14px; }
   .s-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px !important; color: var(--ink-soft); font-weight: 600; }
-  .s-label strong { font-family: var(--display); font-weight: 500; font-size: 24px; color: var(--ink); letter-spacing: -0.01em; }
+  .s-label strong { font-weight: 800; font-size: 24px; color: var(--ink); letter-spacing: -0.03em; }
   .s-bar { position: relative; height: 12px; border-radius: 999px; background: var(--other); overflow: hidden; }
   .s-me { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--me); }
   .s-tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255, 253, 249, 0.95); }
@@ -724,7 +717,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
   }
   .e-sum-title { font-weight: 700; }
   .e-sum-sub { font-size: 12.5px; color: var(--ink-soft); }
-  .e-sum strong { font-family: var(--display); font-weight: 500; font-size: 22px; color: var(--primary); white-space: nowrap; }
+  .e-sum strong { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; color: var(--primary); white-space: nowrap; }
 
   /* 6) PDF: Papier mit zweiter Seite dahinter. */
   .pdf { position: relative; width: 100%; max-width: 340px; justify-self: center; padding: 6px 10px 12px 0; }
@@ -756,16 +749,16 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
   .pdf-sub { margin-top: 3px !important; color: var(--ink-soft); font-size: 9.5px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .pdf-h { margin-top: 10px !important; margin-bottom: 4px !important; font-weight: 700; font-size: 10px; }
   .pdf-share { display: flex; align-items: center; gap: 10px; }
-  .pdf-share strong { font-family: var(--display); font-weight: 500; font-size: 20px; line-height: 1; }
+  .pdf-share strong { font-weight: 800; font-size: 20px; line-height: 1; letter-spacing: -0.03em; }
   .pdf-bar { flex: 1; height: 7px; border-radius: 999px; background: var(--other); overflow: hidden; }
   .pdf-bar span { display: block; height: 100%; border-radius: 999px; background: var(--me); }
   .pdf-small { margin-top: 3px !important; color: var(--ink-soft); font-size: 9px; }
   .pdf-cals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .pdf-cal-m { display: block; font-size: 8.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 2px; }
   .pdf-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.5px; }
-  .pdf-cal-grid i { aspect-ratio: 1; border-radius: 1.5px; }
+  .pdf-cal-grid i { aspect-ratio: 1; border-radius: 50%; }
   .pdf-cal-grid i[data-owner="me"] { background: var(--me); }
-  .pdf-cal-grid i[data-owner="other"] { background: var(--other); opacity: 0.75; }
+  .pdf-cal-grid i[data-owner="other"] { background: var(--other); }
   .pdf-sec { display: grid; gap: 4px; }
   .pdf-line { display: block; height: 5px; border-radius: 999px; background: var(--tint-strong); }
   .pdf-foot { margin-top: auto !important; padding-top: 8px; font-size: 8.5px; color: var(--ink-soft); }

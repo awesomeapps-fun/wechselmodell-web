@@ -172,6 +172,24 @@
   color: var(--ink);
 }
 
+/* App-Screens (Vorschau-Karten, Handy, Protokoll) wie im Promo-Video:
+   weiß, Nachtblau für „bei dir“, helles Grau für den anderen Elternteil, kräftige Grotesk. */
+:root[data-theme="warm"]:not(#_) .app-ui {
+  --me: #1b2a5e;
+  --other: #c9c7c0;
+  --other-ink: #46453f;
+  --sheet: #fff;
+  --paper: #fff;
+  --ink: #111;
+  --ink-soft: #64635d;
+  --line: #e2e0da;
+  --tint: #f3f2ee;
+  --tint-strong: #e2e0da;
+  --primary-tint: #eef1ff;
+  --display: var(--body);
+  font-family: var(--body);
+  color: var(--ink);
+}
 /* Handy-Vorschau: dunkler Rahmen, runder Bildschirm, Aussparung oben. */
 :root[data-theme="warm"]:not(#_) .preview-tag,
 :root[data-theme="warm"]:not(#_) .log-tag {
@@ -215,12 +233,38 @@
   box-shadow: 0 1px 2px rgba(74, 48, 28, 0.06);
 }
 :root[data-theme="warm"]:not(#_) .ph-day {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 0;
+  max-width: 100%;
   border: 0;
-  border-radius: 7px;
-  background: var(--tint);
+  border-radius: 999px;
+  padding: 0;
+}
+:root[data-theme="warm"]:not(#_) .ph-grid > * {
+  width: 100%;
+}
+:root[data-theme="warm"]:not(#_) .ph-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+:root[data-theme="warm"]:not(#_) .ph-day::after {
+  display: none;
+}
+:root[data-theme="warm"]:not(#_) .ph-day[data-owner="me"] {
+  background: var(--me);
+  color: #fff;
+}
+:root[data-theme="warm"]:not(#_) .ph-day[data-owner="other"] {
+  background: var(--other);
+  color: var(--other-ink);
 }
 :root[data-theme="warm"]:not(#_) .ph-today {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px rgba(27, 42, 94, 0.4);
 }
 :root[data-theme="warm"]:not(#_) .ph-bar {
   border-radius: 999px;
@@ -486,8 +530,8 @@
 :root[data-theme="warm"]:not(#_) .log-head {
   border-bottom: 1px solid var(--line);
   padding: 16px 20px;
-  font-family: var(--display);
-  font-weight: 500;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 :root[data-theme="warm"]:not(#_) .log-month {
   font-family: var(--body);

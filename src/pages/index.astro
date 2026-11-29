@@ -78,7 +78,7 @@ const faq = [
       <div class="hero-visual">
         <div class="hero-stage">
           <PhonePreview size="lg" tagNote="Beispieldaten" note={null} labelStart="Vorschau der App mit Beispieldaten" appIcon="/nightshare-icon.svg" />
-          <div class="float float--hand" aria-hidden="true">
+          <div class="float float--hand app-ui" aria-hidden="true">
             <span class="float-icon">
               <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
@@ -87,14 +87,14 @@ const faq = [
               <span><span class:list={["float-dot", toOther ? "is-other" : "is-me"]}></span>Ab heute Nacht {toOther ? "beim anderen" : "bei dir"}</span>
             </span>
           </div>
-          <div class="float float--share" aria-hidden="true">
+          <div class="float float--share app-ui" aria-hidden="true">
             <span class="float-text">
               <strong>{pct.me}&nbsp;% bei dir im {MONTHS_DE[month]}</strong>
               <span>{nights.me} von {nights.me + nights.other} Nächten</span>
               <span class="float-bar"><span style={`width:${pct.me}%`}></span></span>
             </span>
           </div>
-          <div class="float float--log" aria-hidden="true">
+          <div class="float float--log app-ui" aria-hidden="true">
             <span class="float-icon">
               <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 19h4l10-10-4-4L5 15v4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M13 7l4 4" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
             </span>
