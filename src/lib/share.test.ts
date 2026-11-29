@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   TEMPLATES, weekendPattern, weekdayOf, daysInMonth, cyclePos, dayNumber, CYCLE_START,
-  countMonth, countYearFrom, shares, classify, parseNights, directNights, swapDay,
-  swapInPattern, ownerOn, shiftMonth, monthCells, patternFor, yearShare, type Plan,
+  countMonth, shares, classify, parseNights, directNights, swapDay,
+  swapInPattern, ownerOn, shiftMonth, monthCells, patternFor, type Plan,
 } from "./share";
 
 const plan = (pattern = TEMPLATES["7-7"]): Plan => ({ pattern, overrides: {} });
@@ -58,20 +58,16 @@ describe("Zählen", () => {
   test("7/7 im Dezember 2026: 17 bei dir, 14 beim anderen", () => {
     expect(countMonth(plan(), 2026, 11)).toEqual({ me: 17, other: 14 });
   });
-  test("7/7 übers Jahr ist paritätisch", () => {
-    const y = countYearFrom(plan(), 2026, 11);
-    expect(y.me + y.other).toBe(365);
-    expect(Math.abs(y.me - y.other)).toBeLessThanOrEqual(7);
-    expect(classify(y).id).toBe("paritaetisch");
+  test("7/7 ist in jedem Monat paritätisch", () => {
+    for (let m = 0; m < 12; m++) expect(classify(countMonth(plan(), 2027, m)).id).toBe("paritaetisch");
   });
   test("jedes 2. Wochenende ohne Zusatz ist Residenzmodell", () => {
-    expect(classify(countYearFrom(plan(weekendPattern(null)), 2026, 11)).id).toBe("residenz");
+    expect(classify(countMonth(plan(weekendPattern(null)), 2026, 11)).id).toBe("residenz");
   });
-  test("Wochenende plus zwei Nächte pro Woche ist asymmetrisch", () => {
+  test("Wochenende plus eine Nacht pro Woche und eine alle zwei Wochen ist asymmetrisch", () => {
     const p = weekendPattern(1);
     p[2] = "me";
-    p[9] = "me";
-    expect(classify(countYearFrom(plan(p), 2026, 11)).id).toBe("asymmetrisch");
+    expect(classify(countMonth(plan(p), 2026, 11)).id).toBe("asymmetrisch");
   });
   test("Prozent ergeben zusammen 100", () => {
     expect(shares({ me: 17, other: 14 })).toEqual({ me: 55, other: 45 });
@@ -84,22 +80,29 @@ describe("Zählen", () => {
   test("Grenzen der Einordnung", () => {
     expect(classify({ me: 29, other: 71 }).id).toBe("residenz");
     expect(classify({ me: 30, other: 70 }).id).toBe("asymmetrisch");
-    expect(classify({ me: 45, other: 55 }).id).toBe("asymmetrisch");
-    expect(classify({ me: 48, other: 52 }).id).toBe("paritaetisch");
+    expect(classify({ me: 44, other: 56 }).id).toBe("asymmetrisch");
+    expect(classify({ me: 45, other: 55 }).id).toBe("paritaetisch");
+    expect(classify({ me: 55, other: 45 }).id).toBe("paritaetisch");
   });
   test("Einordnung folgt der gezeigten ganzen Prozentzahl", () => {
     // 108 von 365 = 29,6 %, angezeigt als 30 % → asymmetrisch, nicht Residenzmodell
-    expect(yearShare({ me: 108, other: 257 }).pct).toBe(30);
+    expect(shares({ me: 108, other: 257 }).me).toBe(30);
     expect(classify({ me: 108, other: 257 }).id).toBe("asymmetrisch");
     expect(classify({ me: 107, other: 258 }).id).toBe("residenz");
-  });
-  test("Jahresanteil als Prozent und Nächte", () => {
-    expect(yearShare({ me: 104, other: 261 })).toEqual({ pct: 28, count: "104 von 365 Nächten" });
-    expect(classify({ me: 104, other: 261 }).id).toBe("residenz");
   });
 });
 
 describe("Tauschen", () => {
+  test("getauschte Nächte ändern die Einordnung des Monats", () => {
+    // Januar 2027 mit 7/7: 17 bei dir, 14 beim anderen → paritätisch
+    let p = plan();
+    expect(classify(countMonth(p, 2027, 0)).id).toBe("paritaetisch");
+    const mine = [];
+    for (let d = 1; d <= 31; d++) if (ownerOn(p, 2027, 0, d) === "me") mine.push(d);
+    for (const d of mine.slice(0, 4)) p = swapDay(p, 2027, 0, d);
+    expect(countMonth(p, 2027, 0)).toEqual({ me: 13, other: 18 });
+    expect(classify(countMonth(p, 2027, 0)).id).toBe("asymmetrisch");
+  });
   test("ein Tag tauscht nur diese Nacht", () => {
     const p = swapDay(plan(), 2026, 11, 3);
     expect(ownerOn(p, 2026, 11, 3)).toBe("other");

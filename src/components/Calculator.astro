@@ -1,7 +1,7 @@
 ---
 import {
-  MONTHS_DE, WEEKDAYS_DE, WEEKDAYS_LONG_DE, monthCells, countMonth, countYearFrom,
-  shares, classify, patternFor, yearShare,
+  MONTHS_DE, WEEKDAYS_DE, WEEKDAYS_LONG_DE, monthCells, countMonth,
+  shares, classify, patternFor,
 } from "../lib/share";
 
 interface Props {
@@ -30,23 +30,21 @@ const plan = { pattern: patternFor("7-7"), overrides: {} };
 const { lead, cells } = monthCells(plan, year, month);
 const nights = countMonth(plan, year, month);
 const pct = shares(nights);
-const yearNights = countYearFrom(plan, year, month);
-const model = classify(yearNights);
-const yShare = yearShare(yearNights);
+const model = classify(nights);
 const today = now.getDate();
 // Index des Bereichs, in dem die Markierung steht (die Skala ist symmetrisch, das Modell hängt am kleineren Anteil).
 const zoneIndex = (pct: number, id: string) =>
   id === "paritaetisch" ? 2 : id === "asymmetrisch" ? (pct < 50 ? 1 : 3) : pct < 50 ? 0 : 4;
-const activeZone = zoneIndex(yShare.pct, model.id);
+const activeZone = zoneIndex(pct.me, model.id);
 // Bereiche der Skala von 0 bis 100 % bei dir; die Einordnung richtet sich nach dem kleineren Anteil.
 const zones = [
-  { id: "residenz", w: 30 }, { id: "asymmetrisch", w: 17.5 }, { id: "paritaetisch", w: 5 },
-  { id: "asymmetrisch", w: 17.5 }, { id: "residenz", w: 30 },
+  { id: "residenz", w: 30 }, { id: "asymmetrisch", w: 15 }, { id: "paritaetisch", w: 10 },
+  { id: "asymmetrisch", w: 15 }, { id: "residenz", w: 30 },
 ];
 const legend = [
   { id: "residenz", label: "Residenzmodell", range: "unter 30 %" },
-  { id: "asymmetrisch", label: "asymmetrisch", range: "30 bis 47 %" },
-  { id: "paritaetisch", label: "paritätisch", range: "um 50 %" },
+  { id: "asymmetrisch", label: "asymmetrisch", range: "30 bis 44 %" },
+  { id: "paritaetisch", label: "paritätisch", range: "45 bis 55 %" },
 ];
 
 const chips = [
@@ -127,9 +125,9 @@ const chips = [
 
   {scale ? (
     <div class="verdict verdict--scale">
-      <p class="verdict-main">Aufs Jahr gerechnet: <strong><span id="year-pct">{yShare.pct}</span>&nbsp;%</strong> bei dir. Das entspricht etwa einem <strong id="model-name" data-case="dative">{model.nameDative}</strong>.</p>
+      <p class="verdict-main"><span id="verdict-period">Im {MONTHS_DE[month]}</span> entspricht das etwa einem <strong id="model-name" data-case="dative">{model.nameDative}</strong>.</p>
       <div class="scale" aria-hidden="true">
-        <span class="scale-mark" id="scale-pin" style={`--p:${yShare.pct}%`}><span class="scale-val" id="scale-val">{yShare.pct}&nbsp;%</span></span>
+        <span class="scale-mark" id="scale-pin" style={`--p:${pct.me}%`}><span class="scale-val" id="scale-val">{pct.me}&nbsp;%</span></span>
         <div class="scale-track">
           {zones.map((z, i) => <span class="scale-zone" data-zone={z.id} data-active={i === activeZone ? "true" : undefined} style={`flex:${z.w}`}></span>)}
         </div>
@@ -146,7 +144,7 @@ const chips = [
     </div>
   ) : (
     <div class="verdict">
-      <p class="verdict-main">Aufs Jahr gerechnet sind es <strong><span id="year-pct">{yShare.pct}</span>&nbsp;%</strong> bei dir. Das ist etwa ein <strong id="model-name">{model.name}</strong>.</p>
+      <p class="verdict-main"><span id="verdict-period">Im {MONTHS_DE[month]}</span> ist das etwa ein <strong id="model-name">{model.name}</strong>.</p>
     </div>
   )}
 

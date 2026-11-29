@@ -1,6 +1,6 @@
 import {
-  MONTHS_DE, monthCells, countMonth, countYearFrom, shares, classify, patternFor,
-  swapDay, swapInPattern, shiftMonth, parseNights, directNights, yearShare,
+  MONTHS_DE, monthCells, countMonth, shares, classify, patternFor,
+  swapDay, swapInPattern, shiftMonth, parseNights, directNights,
   type Plan, type RhythmId, type Weekday, type Nights,
 } from "../lib/share";
 
@@ -36,7 +36,7 @@ const el = {
   prev: $<HTMLButtonElement>("prev"),
   next: $<HTMLButtonElement>("next"),
   modelName: $("model-name"),
-  yearPct: $("year-pct"),
+  verdictPeriod: $("verdict-period"),
   // Nur bei der Skala vorhanden.
   pin: document.getElementById("scale-pin"),
   pinVal: document.getElementById("scale-val"),
@@ -111,19 +111,18 @@ function renderGrid() {
   });
 }
 
-function show(n: Nights, period: string, yearN: Nights) {
+function show(n: Nights, period: string) {
   const p = shares(n);
   el.pctMe.textContent = String(p.me);
   el.period.textContent = period;
   el.nMe.textContent = String(n.me);
   el.nOther.textContent = String(n.other);
-  const model = classify(yearN);
-  const ys = yearShare(yearN);
-  el.yearPct.textContent = String(ys.pct);
+  const model = classify(n);
+  el.verdictPeriod.textContent = period;
   el.modelName.textContent = dative ? model.nameDative : model.name;
-  showScale(ys.pct, model.id);
+  showScale(p.me, model.id);
   const msg = period + ": " + p.me + " Prozent bei dir, " + n.me + " Nächte bei dir, " + n.other +
-    " beim anderen Elternteil. Aufs Jahr gerechnet " + ys.pct + " Prozent bei dir, etwa ein " + model.name + ".";
+    " beim anderen Elternteil. Das ist etwa ein " + model.name + ".";
   if (msg !== lastAnnounce) {
     lastAnnounce = msg;
     el.announce.textContent = msg;
@@ -142,20 +141,20 @@ function render() {
     el.directInput.setAttribute("aria-invalid", r.ok ? "false" : "true");
     el.directError.textContent = r.ok ? "" : r.error;
     if (!r.ok) {
-      for (const x of [el.pctMe, el.nMe, el.nOther, el.yearPct]) x.textContent = "–";
+      for (const x of [el.pctMe, el.nMe, el.nOther]) x.textContent = "–";
+      el.modelName.textContent = "–";
       showScale(null, null);
       return;
     }
     const n = directNights(r.value);
-    show(n, "Im Jahr", n);
+    show(n, "Im Jahr");
     return;
   }
 
   el.hint.textContent = state.rhythm === "custom" ? HINTS.custom : HINTS.template;
   renderGrid();
   const n = countMonth(state.plan, state.year, state.month);
-  const y = countYearFrom(state.plan, state.year, state.month);
-  show(n, "Im " + MONTHS_DE[state.month], y);
+  show(n, "Im " + MONTHS_DE[state.month]);
 }
 
 el.chips.forEach((chip) =>

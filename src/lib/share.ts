@@ -85,20 +85,6 @@ export function countMonth(plan: Plan, year: number, month: number): Nights {
   return { me, other: n - me };
 }
 
-/** Zwölf Monate ab dem angegebenen Monat. */
-export function countYearFrom(plan: Plan, year: number, month: number): Nights {
-  let me = 0;
-  let other = 0;
-  for (let i = 0; i < 12; i++) {
-    const y = year + Math.floor((month + i) / 12);
-    const m = (month + i) % 12;
-    const c = countMonth(plan, y, m);
-    me += c.me;
-    other += c.other;
-  }
-  return { me, other };
-}
-
 export interface Shares {
   me: number;
   other: number;
@@ -133,13 +119,13 @@ export const MODELS: Record<ModelId, Model> = {
     id: "asymmetrisch",
     name: "asymmetrisches Wechselmodell",
     nameDative: "asymmetrischen Wechselmodell",
-    rule: "Der kleinere Anteil liegt zwischen 30 und knapp 50 %.",
+    rule: "Der kleinere Anteil liegt zwischen 30 und 44 %.",
   },
   paritaetisch: {
     id: "paritaetisch",
     name: "paritätisches Wechselmodell",
     nameDative: "paritätischen Wechselmodell",
-    rule: "Beide Eltern haben etwa die Hälfte der Nächte.",
+    rule: "Beide Eltern haben je 45 bis 55 % der Nächte.",
   },
 };
 
@@ -153,16 +139,12 @@ export function classify(n: Nights): Model {
   const p = shares(n);
   const smaller = Math.min(p.me, p.other);
   if (smaller < 30) return MODELS.residenz;
-  if (smaller < 47.5) return MODELS.asymmetrisch;
+  // Ab 45 %: Ein Monat hat 28 bis 31 Nächte, so ist auch ein fairer 7/7-Plan im Monat bis 55:45 verteilt.
+  if (smaller < 45) return MODELS.asymmetrisch;
   return MODELS.paritaetisch;
 }
 
 export const YEAR_NIGHTS = 365;
-
-/** Jahresanteil für die Einordnung: ganze Prozent bei dir und „104 von 365 Nächten“. */
-export function yearShare(n: Nights): { pct: number; count: string } {
-  return { pct: shares(n).me, count: n.me + " von " + (n.me + n.other) + " Nächten" };
-}
 
 export type ParseResult = { ok: true; value: number } | { ok: false; error: string };
 
