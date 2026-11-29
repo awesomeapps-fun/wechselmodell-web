@@ -47,8 +47,8 @@
   --line: #ebe0d3;
   --tint: #f5ede3;
   --tint-strong: #ece0d1;
-  /* Du = Grün, anderer Elternteil = Grau; beide ≥3:1 auf --tint und --tint-strong. */
-  --me: #2b7652;
+  /* Du = Nachtblau wie in der App, anderer Elternteil = Grau; beide ≥3:1 auf --tint und --tint-strong. */
+  --me: #1b2a5e;
   --other: #857f78;
   --error: #b3261e;
   /* Primär = Nachtblau aus dem App-Icon: Knöpfe, aktive Auswahl, Fokus, Links. */
