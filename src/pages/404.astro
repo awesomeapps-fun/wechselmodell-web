@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/theme-warm.css";
+---
+<Base title="Seite nicht gefunden | Nightshare" description="Diese Seite gibt es nicht." noindex theme="warm" icon="/nightshare-icon.svg">
+  <header slot="header" class="legal-top">
+    <a class="legal-brand" href="/"><img src="/nightshare-icon.svg" alt="" width="30" height="30" />Nightshare</a>
+  </header>
+  <main class="nf">
+    <h1>Diese Seite gibt es nicht</h1>
+    <p>Vielleicht ist der Link alt oder hat einen Tippfehler.</p>
+    <a class="button nf-btn" href="/">Zur Startseite</a>
+  </main>
+</Base>
+
+<style>
+  .nf { max-width: 720px; margin: 0 auto; padding: 56px var(--pad) 96px; }
+  .nf h1 { margin: 0 0 12px; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; }
+  .nf p { margin: 0 0 28px; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+  .legal-top { max-width: 1280px; margin: 0 auto; padding: 20px var(--pad) 0; }
+  .legal-brand { display: inline-flex; align-items: center; gap: 10px; font-family: "Fraunces Soft", Georgia, serif; font-weight: 500; font-size: 20px; text-decoration: none; color: var(--ink); }
+  .legal-brand img { border-radius: 22.5%; }
+</style>
