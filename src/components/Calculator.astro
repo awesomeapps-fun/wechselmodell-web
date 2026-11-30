@@ -11,7 +11,7 @@ interface Props {
   titleTag?: "h1" | "h2" | "h3";
   /** split: ab 1024px Monatsblatt links, Ergebnis rechts. stack: immer eine Spalte. */
   layout?: "split" | "stack";
-  /** Einordnung als Skala mit Markierung; Hinweis „* Richtwert …“ unter dem Kalender. */
+  /** Einordnung als Skala mit Markierung; Hinweis „* Richtwert …“ unter der Skala. */
   scale?: boolean;
 }
 const {
@@ -115,7 +115,6 @@ const chips = [
       </div>
       <p class="hint" id="hint">Tipp auf einen Tag, um die Nacht zu tauschen.</p>
     </div>
-    {scale && <p class="calc-note">* Richtwert, keine Rechtsberatung.</p>}
   </div>
 
   <div class="after">
@@ -141,6 +140,7 @@ const chips = [
         ))}
       </ul>
       <p class="scale-note">Es zählt der kleinere der beiden Anteile, egal bei wem.</p>
+      <p class="scale-note">* Richtwert, keine Rechtsberatung.</p>
     </div>
   ) : (
     <div class="verdict">
@@ -326,7 +326,6 @@ const chips = [
   .calc .verdict p { margin: 0; }
   .calc--scale { grid-template-areas: "result" "input" "verdict" "after" "wait"; }
   .calc .big-star { font-size: 0.3em; vertical-align: 1.2em; margin-left: 0.04em; }
-  .calc .calc-note { margin: 10px var(--pad) 0; font-size: 13px; color: var(--ink-soft); }
   /* Anzeige, kein Regler: Balken in Bereichen, schmale Markierung mit Wert darüber. */
   .calc .scale { position: relative; margin: 14px 0 0; padding-top: 30px; pointer-events: none; user-select: none; }
   .calc .scale-track { display: flex; gap: 3px; height: 10px; }
@@ -452,7 +451,6 @@ const chips = [
     .calc .day[aria-current="date"] { padding: 6px 7px; }
     .calc .day[aria-current="date"]::after { left: 7px; right: 7px; bottom: 8px; }
     .calc .hint { font-size: 14px; margin-top: 12px; }
-    .calc .calc-note { margin: 14px 0 0; font-size: 14px; }
 
     .calc.calc--stack {
       grid-template-columns: minmax(0, 1fr);
