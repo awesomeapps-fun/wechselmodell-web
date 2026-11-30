@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { SITE_NAME, PUBLISHER } from "../lib/config";
+import { SITE_NAME, PUBLISHER, CF_BEACON_TOKEN } from "../lib/config";
 
 interface Props {
   title: string;
@@ -41,6 +41,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
+    {CF_BEACON_TOKEN && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}></script>
+    )}
   </head>
   <body>
     <slot name="header">
