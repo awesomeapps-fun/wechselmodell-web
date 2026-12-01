@@ -1,5 +1,5 @@
 ---
-name: Nightshare
+name: Wechselkonto
 description: Warme Papier-Landingpage für die Wechselmodell-App – Nachtblau für „bei dir“, ruhige Karten, App-Vorschauen im App-Look.
 colors:
   primary: "#1b2a5e"
@@ -106,7 +106,7 @@ components:
     padding: "8px 8px 8px 14px"
 ---
 
-# Design System: Nightshare
+# Design System: Wechselkonto
 
 Quelle der Wahrheit ist `src/styles/theme-warm.css` (Tokens als Custom Properties auf `:root[data-theme="warm"]`), dazu die gescopten Stile in `src/components` und `src/pages`. Alle Seiten laden das Warm-Theme.
 

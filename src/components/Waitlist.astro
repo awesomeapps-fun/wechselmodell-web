@@ -18,7 +18,7 @@ const {
   idPrefix: p = "wait",
   sectionId = "warteliste",
   title = "Die App zählt jede Nacht mit.",
-  lead = "Nightshare hält Nächte und Übergaben fest und macht daraus deinen Anteil. Die App gibt es noch nicht. Trag dich ein, dann schreibe ich dir, wenn sie startet.",
+  lead = "Wechselkonto hält Nächte und Übergaben fest und macht daraus deinen Anteil. Die App gibt es noch nicht. Trag dich ein, dann schreibe ich dir, wenn sie startet.",
   questions = true,
   size = "default",
   buttonLabel = "Auf die Warteliste",
@@ -53,7 +53,7 @@ const action = BREVO_FORM_URL || undefined;
           <label class="opt"><input type="radio" name="MODELL" value="4" checked /><span>keine Angabe</span></label>
         </fieldset>)}
         <fieldset>
-          <legend>Was wäre dir eine App wie Nightshare im Monat wert? <span>freiwillig, die Warteliste ist kostenlos</span></legend>
+          <legend>Was wäre dir eine App wie Wechselkonto im Monat wert? <span>freiwillig, die Warteliste ist kostenlos</span></legend>
           <label class="opt"><input type="radio" name="ZAHLBEREIT" value="1" /><span>nichts</span></label>
           <label class="opt"><input type="radio" name="ZAHLBEREIT" value="2" /><span>bis 3&nbsp;€</span></label>
           <label class="opt"><input type="radio" name="ZAHLBEREIT" value="3" /><span>3 bis 6&nbsp;€</span></label>
@@ -65,7 +65,7 @@ const action = BREVO_FORM_URL || undefined;
 
     <input type="text" name="email_address_check" value="" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <input type="hidden" name="locale" value="de" />
-    <p class="wait-consent" id={`${p}-consent`}>Mit dem Absenden willigst du ein, dass ich dir E-Mails zum Start von Nightshare schicke. Du bekommst zuerst eine Mail, mit der du die Anmeldung bestätigst. Abmelden kannst du dich jederzeit über das <a href="https://a82a6c8e.sibforms.com/serve/MUIFAGm7E73FhR1bJ0DYLNOdVe44ZmNuOBXyADmIz0Y_t9GriNRQuPJ9yQOiinhbeMFElBkuf1194K2yHRrJGBYwOLCvuZplW2HbYzWAZvGb_zaAW1zhpznySKY-Nyyg0vxwoxl7FKTb_M2kiTmi5cpvNutfXlMPhIqU8iv8KWz_UiV5bu116caAU7mVb72w8seQCoN78e3Qyxp1gQ==">Abmeldeformular</a>, den Link in jeder Mail oder mit einer kurzen <a href="mailto:erwerthflorian@outlook.de?subject=Nightshare%20abmelden">Mail an mich</a>. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+    <p class="wait-consent" id={`${p}-consent`}>Mit dem Absenden willigst du ein, dass ich dir E-Mails zum Start von Wechselkonto schicke. Du bekommst zuerst eine Mail, mit der du die Anmeldung bestätigst. Abmelden kannst du dich jederzeit über das <a href="https://a82a6c8e.sibforms.com/serve/MUIFAGm7E73FhR1bJ0DYLNOdVe44ZmNuOBXyADmIz0Y_t9GriNRQuPJ9yQOiinhbeMFElBkuf1194K2yHRrJGBYwOLCvuZplW2HbYzWAZvGb_zaAW1zhpznySKY-Nyyg0vxwoxl7FKTb_M2kiTmi5cpvNutfXlMPhIqU8iv8KWz_UiV5bu116caAU7mVb72w8seQCoN78e3Qyxp1gQ==">Abmeldeformular</a>, den Link in jeder Mail oder mit einer kurzen <a href="mailto:erwerthflorian@outlook.de?subject=Wechselkonto%20abmelden">Mail an mich</a>. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
   </form>
 
   <div class="wait-done" id={`${p}-done`} hidden tabindex="-1" data-wl="done">

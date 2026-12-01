@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nightshare.awesomeapps.fun/sitemap-index.xml
+Sitemap: https://wechselkonto.de/sitemap-index.xml

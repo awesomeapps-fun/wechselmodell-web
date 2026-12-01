@@ -4,5 +4,5 @@ export const BREVO_FORM_URL: string = (import.meta.env.PUBLIC_BREVO_FORM_URL ?? 
 /** Token von Cloudflare Web Analytics; leer = keine Messung. */
 export const CF_BEACON_TOKEN: string = (import.meta.env.PUBLIC_CF_BEACON_TOKEN ?? "").trim();
 
-export const SITE_NAME = "Nightshare";
+export const SITE_NAME = "Wechselkonto";
 export const PUBLISHER = { name: "Awesome Apps" };

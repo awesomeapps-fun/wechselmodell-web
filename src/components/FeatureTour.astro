@@ -17,13 +17,13 @@ const features = [
     label: "Nächte",
     title: "Jede Nacht mit einem Tipp",
     more: { href: "#warum", label: "Warum Nächte zählen" },
-    text: "Am Anfang wählst du euren Rhythmus, zum Beispiel 2-2-5-5 oder eine Woche im Wechsel. Nightshare füllt damit den Kalender. Schläft dein Kind an einem Abend woanders als geplant, tippst du den Tag einmal um. Das klappt auch für mehrere Kinder.",
+    text: "Am Anfang wählst du euren Rhythmus, zum Beispiel 2-2-5-5 oder eine Woche im Wechsel. Wechselkonto füllt damit den Kalender. Schläft dein Kind an einem Abend woanders als geplant, tippst du den Tag einmal um. Das klappt auch für mehrere Kinder.",
   },
   {
     slug: "anteil",
     label: "Anteil",
     title: "Dein Anteil, Monat für Monat",
-    text: "Wie viele Nächte waren es wirklich bei dir? Nightshare zählt Übernachtungen und stellt deinen Anteil laut Plan neben den tatsächlichen, für den Monat und fürs Jahr. Ferien und Feiertage stehen getrennt, Krankheitstage zählen mit. Die Marken bei 30 und 50" + NB + "% zeigen, wo du gerade stehst, immer als Richtwert.",
+    text: "Wie viele Nächte waren es wirklich bei dir? Wechselkonto zählt Übernachtungen und stellt deinen Anteil laut Plan neben den tatsächlichen, für den Monat und fürs Jahr. Ferien und Feiertage stehen getrennt, Krankheitstage zählen mit. Die Marken bei 30 und 50" + NB + "% zeigen, wo du gerade stehst, immer als Richtwert.",
   },
   {
     slug: "uebergaben",
@@ -47,7 +47,7 @@ const features = [
     slug: "pdf",
     label: "PDF",
     title: "Alles in einem PDF",
-    text: "Steht ein Gespräch beim Jugendamt oder in der Beratung an, wählst du Zeitraum und Kind. Nightshare macht daraus ein sachliches PDF mit Anteil, Kalender, Übergaben, Ausgaben und Protokoll, samt allen Zeitstempeln und Änderungen.",
+    text: "Steht ein Gespräch beim Jugendamt oder in der Beratung an, wählst du Zeitraum und Kind. Wechselkonto macht daraus ein sachliches PDF mit Anteil, Kalender, Übergaben, Ausgaben und Protokoll, samt allen Zeitstempeln und Änderungen.",
   },
 ];
 const num = (i: number) => String(i + 1).padStart(2, "0");
@@ -94,7 +94,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
 ---
 <section class="tour" id={id} aria-labelledby="tour-title" data-tour>
   <header class="tour-head">
-    <h2 id="tour-title">Geplante Inhalte von Nightshare</h2>
+    <h2 id="tour-title">Geplante Inhalte von Wechselkonto</h2>
     <p class="tour-lead">Sechs Funktionen soll die erste Version haben. Sie kommen aus dem, was Eltern im Wechselmodell in Foren am häufigsten beschäftigt.</p>
     <p class="tour-note">
       <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="6.4" r="1.05" fill="currentColor"/></svg>
@@ -293,11 +293,11 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
             {f.slug === "pdf" && (
               <figure class="viz">
                 <figcaption class="viz-tag">Vorschau <span>Beispieldaten</span></figcaption>
-                <div class="pdf" role="img" aria-label={"Vorschau einer PDF-Seite mit Beispieldaten: Nightshare, Übersicht vom 1. September bis 30. November 2026, Anteil " + pdfPct.me + " Prozent der Nächte bei dir, Kalender der drei Monate, darunter Übergaben, Ausgaben und Protokoll mit Zeitstempeln."}>
+                <div class="pdf" role="img" aria-label={"Vorschau einer PDF-Seite mit Beispieldaten: Wechselkonto, Übersicht vom 1. September bis 30. November 2026, Anteil " + pdfPct.me + " Prozent der Nächte bei dir, Kalender der drei Monate, darunter Übergaben, Ausgaben und Protokoll mit Zeitstempeln."}>
                   <div class="pdf-page app-ui" aria-hidden="true">
                     <div class="pdf-top">
-                      <img src="/nightshare-icon.svg" alt="" width="18" height="18" />
-                      <span>Nightshare · Übersicht 01.09.–30.11.2026</span>
+                      <img src="/wechselkonto-icon.svg" alt="" width="18" height="18" />
+                      <span>Wechselkonto · Übersicht 01.09.–30.11.2026</span>
                     </div>
                     <p class="pdf-sub">Kind 1 · erstellt am 01.12.2026, 09:14</p>
 

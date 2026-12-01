@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Astro (statische Seite), Paketmanager bun. Hosting auf GitHub Pages aus dem öffentlichen Repo `awesomeapps-fun/wechselmodell-web`, erreichbar unter `nightshare.awesomeapps.fun` (Custom Domain, HTTPS).
+Astro (statische Seite), Paketmanager bun. Hosting auf GitHub Pages aus dem öffentlichen Repo `awesomeapps-fun/wechselmodell-web`, erreichbar unter `wechselkonto.de` (Custom Domain, HTTPS).
 
 ## Users
 
@@ -16,13 +16,13 @@ Ein Elternteil im Wechselmodell in Deutschland, Mutter oder Vater. Oft steht ger
 
 ## Product Purpose
 
-Die Seite ist der Web-Einstieg für die App **Nightshare**, die es noch nicht gibt (Fake-Door-Test). Sie bietet einen kostenlosen Betreuungsanteil-Rechner und eine Warteliste für die App.
+Die Seite ist der Web-Einstieg für die App **Wechselkonto**, die es noch nicht gibt (Fake-Door-Test). Sie bietet einen kostenlosen Betreuungsanteil-Rechner und eine Warteliste für die App.
 
 Erfolg: Besucher rechnen ihren Anteil aus und tragen sich in die Warteliste ein. Ziel nach 4–6 Wochen: mindestens 30 Eintragungen. Die Seite testet zwei Hypothesen: H4 (Zahlungsbereitschaft ~50 €/Jahr bzw. 4 €/Monat) und H5 (ein Web-Rechner bringt Interessenten).
 
 ## Positioning
 
-Nightshare ist das Nachweis-Konto fürs Wechselmodell. Die App hält Nächte, Übergaben und Kosten fest und macht daraus den Betreuungsanteil und ein PDF für Jugendamt, Beratung oder Anwalt. Ein Elternteil kann sie allein nutzen, ohne den anderen Elternteil.
+Wechselkonto ist das Nachweis-Konto fürs Wechselmodell. Die App hält Nächte, Übergaben und Kosten fest und macht daraus den Betreuungsanteil und ein PDF für Jugendamt, Beratung oder Anwalt. Ein Elternteil kann sie allein nutzen, ohne den anderen Elternteil.
 
 Kein deutscher Anbieter verbindet Betreuungsanteil nach deutschen Schwellen, ein nachvollziehbares Protokoll und die Nutzung allein. Die Konkurrenz: Getrennt-Gemeinsam, CoParently, Copario, Wechselplan, Lina, Casewell.
 
@@ -45,7 +45,7 @@ Kein deutscher Anbieter verbindet Betreuungsanteil nach deutschen Schwellen, ein
 
 ## Brand Commitments
 
-- Name: **Nightshare** (App und Seite). Absender in Impressum und Footer ist Awesome Apps (awesomeapps.fun).
+- Name: **Wechselkonto** (App und Seite). Absender in Impressum und Footer ist Awesome Apps (awesomeapps.fun).
 - Sprache: Deutsch. Später sind auch andere Länder möglich.
 - Ton: sachlich und neutral gegenüber Müttern und Vätern. Keine „Väter-App“. „Nachvollziehbar dokumentiert“ statt „beweissicher“ oder „gerichtsfest“. Der Betreuungsanteil ist immer ein Richtwert.
 
