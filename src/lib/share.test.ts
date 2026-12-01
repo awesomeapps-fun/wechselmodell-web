@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   TEMPLATES, weekendPattern, weekdayOf, daysInMonth, cyclePos, dayNumber, CYCLE_START,
   countMonth, shares, classify, parseNights, directNights, swapDay,
-  swapInPattern, ownerOn, shiftMonth, monthCells, patternFor, type Plan,
+  ownerOn, shiftMonth, monthCells, patternFor, type Plan,
 } from "./share";
 
 const plan = (pattern = TEMPLATES["7-7"]): Plan => ({ pattern, overrides: {} });
@@ -112,13 +112,6 @@ describe("Tauschen", () => {
   test("zweimal tauschen stellt den Plan wieder her", () => {
     const p = swapDay(swapDay(plan(), 2026, 11, 3), 2026, 11, 3);
     expect(p.overrides).toEqual({});
-  });
-  test("eigener Plan tauscht alle 14 Tage", () => {
-    const pat = swapInPattern(TEMPLATES["7-7"], 2026, 11, 3);
-    const p = plan(pat);
-    expect(ownerOn(p, 2026, 11, 3)).toBe("other");
-    expect(ownerOn(p, 2026, 11, 17)).toBe("other");
-    expect(ownerOn(p, 2026, 11, 10)).toBe("other");
   });
   test("Zellen mit Label", () => {
     const { lead, cells } = monthCells(plan(), 2026, 11);

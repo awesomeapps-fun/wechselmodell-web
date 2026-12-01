@@ -165,14 +165,6 @@ export function patternFor(id: TemplateId | "weekend", extra: Weekday | null = n
   return id === "weekend" ? weekendPattern(extra) : [...TEMPLATES[id]];
 }
 
-/** Tauscht im 14-Tage-Muster die Nacht, auf die dieser Tag fällt. */
-export function swapInPattern(pattern: Owner[], year: number, month: number, day: number): Owner[] {
-  const p = [...pattern];
-  const i = cyclePos(dayNumber(year, month, day));
-  p[i] = swap(p[i]);
-  return p;
-}
-
 /** Tauscht die Nacht nur an diesem einen Tag. */
 export function swapDay(plan: Plan, year: number, month: number, day: number): Plan {
   const key = dateKey(year, month, day);
