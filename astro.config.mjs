@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
-  site: "https://nightshare.awesomeapps.fun",
+  site: "https://wechselkonto.de",
   output: "static",
   trailingSlash: "ignore",
   devToolbar: { enabled: false },
