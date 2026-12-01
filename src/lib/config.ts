@@ -5,4 +5,4 @@ export const BREVO_FORM_URL: string = (import.meta.env.PUBLIC_BREVO_FORM_URL ?? 
 export const CF_BEACON_TOKEN: string = (import.meta.env.PUBLIC_CF_BEACON_TOKEN ?? "").trim();
 
 export const SITE_NAME = "Nightshare";
-export const PUBLISHER = { name: "Awesome Apps", url: "https://awesomeapps.fun" };
+export const PUBLISHER = { name: "Awesome Apps" };

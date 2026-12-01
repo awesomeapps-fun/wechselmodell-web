@@ -58,7 +58,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         <a href="/impressum">Impressum</a>
         <a href="/datenschutz">Datenschutz</a>
       </nav>
-      <p>{icon && <img class="foot-icon" src={icon} alt="" width="20" height="20" />}Nightshare ist ein Projekt von <a href={PUBLISHER.url}>{PUBLISHER.name}</a>.</p>
+      <p>{icon && <img class="foot-icon" src={icon} alt="" width="20" height="20" />}Nightshare ist ein Projekt von {PUBLISHER.name}.</p>
     </footer>
   </body>
 </html>
