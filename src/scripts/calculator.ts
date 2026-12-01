@@ -1,6 +1,6 @@
 import {
   MONTHS_DE, monthCells, countMonth, shares, classify, patternFor,
-  swapDay, swapInPattern, shiftMonth, parseNights, directNights,
+  swapDay, shiftMonth, parseNights, directNights,
   type Plan, type RhythmId, type Weekday, type Nights,
 } from "../lib/share";
 
@@ -32,7 +32,6 @@ const el = {
   sheet: $("sheet"),
   title: $("month-title"),
   grid: $("grid"),
-  hint: $("hint"),
   prev: $<HTMLButtonElement>("prev"),
   next: $<HTMLButtonElement>("next"),
   modelName: $("model-name"),
@@ -65,11 +64,6 @@ function showScale(pct: number | null, modelId: string | null) {
     else delete z.dataset.active;
   });
 }
-
-const HINTS = {
-  template: "Tipp auf einen Tag, um die Nacht zu tauschen.",
-  custom: "Ein Tipp tauscht diesen Tag in jeder zweiten Woche.",
-};
 
 let renderedMonth = "";
 let lastAnnounce = "";
@@ -151,7 +145,6 @@ function render() {
     return;
   }
 
-  el.hint.textContent = state.rhythm === "custom" ? HINTS.custom : HINTS.template;
   renderGrid();
   const n = countMonth(state.plan, state.year, state.month);
   show(n, "Im " + MONTHS_DE[state.month]);
@@ -161,8 +154,8 @@ el.chips.forEach((chip) =>
   chip.addEventListener("click", () => {
     const id = chip.dataset.rhythm as RhythmId;
     if (id === "custom") {
-      // Der eigene Plan startet mit dem zuletzt gewählten Muster.
-      state.plan = { pattern: [...state.plan.pattern], overrides: {} };
+      // Der eigene Plan startet mit dem zuletzt gewählten Muster und behält getauschte Tage.
+      state.plan = { pattern: [...state.plan.pattern], overrides: { ...state.plan.overrides } };
     } else if (id !== "direct") {
       state.plan = { pattern: patternFor(id, state.extra), overrides: {} };
     }
@@ -197,9 +190,7 @@ el.grid.addEventListener("click", (e) => {
   if (!b) return;
   const day = Number(b.dataset.day);
   state.focusDay = day;
-  state.plan = state.rhythm === "custom"
-    ? { pattern: swapInPattern(state.plan.pattern, state.year, state.month, day), overrides: {} }
-    : swapDay(state.plan, state.year, state.month, day);
+  state.plan = swapDay(state.plan, state.year, state.month, day);
   render();
 });
 
