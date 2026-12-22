@@ -1,0 +1,27 @@
+---
+interface Props {
+  name: "heute" | "kalender" | "anteil" | "bericht";
+  alt: string;
+}
+const { name, alt } = Astro.props;
+const src = "/app/" + name + ".webp";
+---
+<a class="screen" href={src} aria-label={alt + " – vergrößern"} data-screen>
+  <img src={src} alt={alt} width="810" height="1800"
+    loading={name === "heute" ? "eager" : "lazy"}
+    fetchpriority={name === "heute" ? "high" : "auto"} />
+</a>
+<style>
+  .screen {
+    display:block;
+    width:100%;
+    border: 6px solid #191a2d;
+    border-radius: 14% / 6.5%;
+    overflow:hidden;
+    background:white;
+    box-shadow: 0 0 0 1px #63647b, 0 14px 34px -12px #14173f55;
+    cursor: zoom-in;
+  }
+  .screen img { width:100%; height:auto; display:block; }
+  .screen:focus-visible { outline-offset:6px; }
+</style>

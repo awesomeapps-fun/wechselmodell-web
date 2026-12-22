@@ -4,23 +4,6 @@
  * Das Präfix ":root[data-theme="warm"]:not(#_)" hebt die Spezifität über die gescopten
  * Komponenten-Stile (Astro hängt dort [data-astro-cid-…] an jede Klasse).
  */
-/* Fraunces (OFL) als variable Schrift: opsz und wght frei, SOFT=100 und WONK=0 fest eingebacken – runde, weiche Serifen. */
-@font-face {
-  font-family: "Fraunces Soft";
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url("/fonts/fraunces-soft-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Fraunces Soft";
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url("/fonts/fraunces-soft-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 /* Figtree (OFL), variabel: freundliche, runde Grotesk für Fließtext und Bedienelemente. */
 @font-face {
   font-family: "Figtree";
@@ -40,27 +23,27 @@
 }
 
 :root[data-theme="warm"]:not(#_) {
-  --paper: #fbf6ef;
-  --sheet: #fffdf9;
-  --ink: #2b2420;
-  --ink-soft: #5f544b;
-  --line: #ebe0d3;
-  --tint: #f5ede3;
-  --tint-strong: #ece0d1;
+  --paper: #fafaff;
+  --sheet: #ffffff;
+  --ink: #191a30;
+  --ink-soft: #505367;
+  --line: #e3e5f1;
+  --tint: #eff1f8;
+  --tint-strong: #e1e4ef;
   /* Du = Nachtblau wie in der App, anderer Elternteil = Grau; beide ≥3:1 auf --tint und --tint-strong. */
-  --me: #1b2a5e;
-  --other: #857f78;
+  --me: #3b5bdb;
+  --other: #747887;
   --error: #b3261e;
   /* Primär = Nachtblau aus dem App-Icon: Knöpfe, aktive Auswahl, Fokus, Links. */
-  --primary: #1b2a5e;
-  --primary-hover: #2a3d7c;
-  --primary-tint: #e4e8f4;
-  --display: "Fraunces Soft", Georgia, "Times New Roman", serif;
+  --primary: #24233f;
+  --primary-hover: #2d45b6;
+  --primary-tint: #e8edff;
+  --display: var(--body);
   --body: "Figtree", "Helvetica Neue", Arial, sans-serif;
-  --shadow-sm: 0 1px 2px rgba(74, 48, 28, 0.06), 0 4px 12px -4px rgba(74, 48, 28, 0.1);
-  --shadow-md: 0 2px 4px rgba(74, 48, 28, 0.06), 0 10px 24px -8px rgba(74, 48, 28, 0.16);
-  --shadow-lg: 0 1px 2px rgba(74, 48, 28, 0.04), 0 12px 32px -12px rgba(74, 48, 28, 0.14), 0 36px 80px -32px rgba(74, 48, 28, 0.18);
-  --shadow-float: 0 2px 6px rgba(74, 48, 28, 0.07), 0 18px 40px -14px rgba(74, 48, 28, 0.28);
+  --shadow-sm: 0 1px 2px rgba(39, 39, 83, 0.06), 0 4px 12px -4px rgba(39, 39, 83, 0.1);
+  --shadow-md: 0 2px 4px rgba(39, 39, 83, 0.06), 0 10px 24px -8px rgba(39, 39, 83, 0.16);
+  --shadow-lg: 0 1px 2px rgba(39, 39, 83, 0.04), 0 12px 32px -12px rgba(39, 39, 83, 0.14), 0 36px 80px -32px rgba(39, 39, 83, 0.18);
+  --shadow-float: 0 2px 6px rgba(39, 39, 83, 0.07), 0 18px 40px -14px rgba(39, 39, 83, 0.28);
 }
 
 :root[data-theme="warm"]:not(#_) body {
@@ -93,7 +76,7 @@
 :root[data-theme="warm"]:not(#_) h2,
 :root[data-theme="warm"]:not(#_) .calc .big {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -131,7 +114,7 @@
   max-width: 1184px;
   padding: 6px 6px 6px 20px;
   border-radius: 999px;
-  background: rgba(255, 253, 249, 0.82);
+  background: rgba(255, 255, 255, 0.82);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: var(--shadow-md);
@@ -172,140 +155,6 @@
   color: var(--ink);
 }
 
-/* App-Screens (Vorschau-Karten, Handy, Protokoll) wie im Promo-Video:
-   weiß, Nachtblau für „bei dir“, helles Grau für den anderen Elternteil, kräftige Grotesk. */
-:root[data-theme="warm"]:not(#_) .app-ui {
-  --me: #1b2a5e;
-  --other: #c9c7c0;
-  --other-ink: #46453f;
-  --sheet: #fff;
-  --paper: #fff;
-  --ink: #111;
-  --ink-soft: #64635d;
-  --line: #e2e0da;
-  --tint: #f3f2ee;
-  --tint-strong: #e2e0da;
-  --primary-tint: #eef1ff;
-  --display: var(--body);
-  font-family: var(--body);
-  color: var(--ink);
-}
-/* Handy-Vorschau: dunkler Rahmen, runder Bildschirm, Aussparung oben. */
-:root[data-theme="warm"]:not(#_) .preview-tag,
-:root[data-theme="warm"]:not(#_) .log-tag {
-  border: 0;
-  border-radius: 999px;
-  padding: 6px 14px;
-  background: rgba(255, 253, 249, 0.9);
-  box-shadow: var(--shadow-sm);
-}
-:root[data-theme="warm"]:not(#_) .phone {
-  border: 10px solid #231d1a;
-  border-radius: 48px;
-  background: #231d1a;
-  box-shadow:
-    0 0 0 1.5px #4a3f38,
-    0 2px 4px rgba(74, 48, 28, 0.1),
-    0 24px 48px -16px rgba(74, 48, 28, 0.35),
-    0 60px 100px -40px rgba(120, 70, 30, 0.35);
-}
-:root[data-theme="warm"]:not(#_) .ph-screen {
-  position: relative;
-  border-radius: 38px;
-  padding-top: 44px;
-  background: var(--paper);
-}
-:root[data-theme="warm"]:not(#_) .ph-screen::before {
-  content: "";
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  width: 84px;
-  height: 24px;
-  margin-left: -42px;
-  border-radius: 999px;
-  background: #15110f;
-}
-:root[data-theme="warm"]:not(#_) .ph-cal {
-  border: 0;
-  border-radius: 14px;
-  background: var(--sheet);
-  box-shadow: 0 1px 2px rgba(74, 48, 28, 0.06);
-}
-:root[data-theme="warm"]:not(#_) .ph-day {
-  display: grid;
-  place-items: center;
-  justify-self: center;
-  width: auto;
-  height: auto;
-  aspect-ratio: 1;
-  min-width: 0;
-  max-width: 100%;
-  border: 0;
-  border-radius: 999px;
-  padding: 0;
-}
-:root[data-theme="warm"]:not(#_) .ph-grid > * {
-  width: 100%;
-}
-:root[data-theme="warm"]:not(#_) .ph-kicker {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-:root[data-theme="warm"]:not(#_) .ph-day::after {
-  display: none;
-}
-:root[data-theme="warm"]:not(#_) .ph-day[data-owner="me"] {
-  background: var(--me);
-  color: #fff;
-}
-:root[data-theme="warm"]:not(#_) .ph-day[data-owner="other"] {
-  background: var(--other);
-  color: var(--other-ink);
-}
-:root[data-theme="warm"]:not(#_) .ph-today {
-  box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px rgba(27, 42, 94, 0.4);
-}
-:root[data-theme="warm"]:not(#_) .ph-bar {
-  border-radius: 999px;
-  overflow: hidden;
-  height: 8px;
-}
-:root[data-theme="warm"]:not(#_) .ph-bar-me {
-  border-radius: 999px;
-}
-:root[data-theme="warm"]:not(#_) .ph-tick {
-  top: 0;
-  bottom: 0;
-  background: rgba(255, 253, 249, 0.9);
-}
-:root[data-theme="warm"]:not(#_) .ph-mark {
-  border-radius: 50%;
-}
-:root[data-theme="warm"]:not(#_) .ph-hand {
-  border: 0;
-  border-radius: 14px;
-  background: var(--sheet);
-  box-shadow: 0 1px 2px rgba(74, 48, 28, 0.06);
-}
-:root[data-theme="warm"]:not(#_) .ph-status span {
-  border: 0;
-  border-radius: 999px;
-  background: var(--tint);
-}
-:root[data-theme="warm"]:not(#_) .ph-status .is-on {
-  background: var(--primary);
-  color: var(--paper);
-}
-:root[data-theme="warm"]:not(#_) .ph-tabs {
-  border-top: 1px solid var(--line);
-  padding-bottom: 18px;
-}
-:root[data-theme="warm"]:not(#_) .ph-tabs .is-on {
-  text-decoration: none;
-  color: var(--primary);
-}
-
 /* Rechner: weiche Tage, Pillen-Chips, kein Rahmen im Rahmen. */
 :root[data-theme="warm"]:not(#_) .calc .chip {
   border: 0;
@@ -326,7 +175,7 @@
 }
 :root[data-theme="warm"]:not(#_) .calc select,
 :root[data-theme="warm"]:not(#_) .calc input[type="text"] {
-  border: 1px solid #dccfbf;
+  border: 1px solid #c8cbe1;
   border-radius: 12px;
   background: var(--sheet);
 }
@@ -352,27 +201,46 @@
 :root[data-theme="warm"]:not(#_) .calc .nav-btn:hover {
   background: var(--tint);
 }
-:root[data-theme="warm"]:not(#_) .calc .day {
-  border: 0;
-  border-radius: 10px;
-  background: var(--tint);
-  padding: 4px 5px;
-  transition: background-color 120ms ease-out;
+:root[data-theme="warm"]:not(#_) .calc .grid {
+  gap: 7px 0;
 }
-:root[data-theme="warm"]:not(#_) .calc .day:hover {
-  background: var(--tint-strong);
+:root[data-theme="warm"]:not(#_) .calc .day {
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+  background: var(--tint);
+  color: var(--ink-soft);
+  height: clamp(42px, 4vw, 58px);
+  font-size: 15px;
+}
+:root[data-theme="warm"]:not(#_) .calc .day[data-owner="me"] {
+  background: var(--primary-tint);
+  color: #2a43b4;
+}
+:root[data-theme="warm"]:not(#_) .calc .day::after { display: none; }
+/* Wie in der App endet ein Nachtstreifen am Sonntag oder beim Wechsel. */
+:root[data-theme="warm"]:not(#_) .calc :is(
+  [data-owner="me"] + .day[data-owner="me"],
+  [data-owner="other"] + .day[data-owner="other"]
+):not(:nth-child(7n + 1)) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+:root[data-theme="warm"]:not(#_) .calc .day:not(:nth-child(7n)):is(
+  [data-owner="me"]:has(+ [data-owner="me"]),
+  [data-owner="other"]:has(+ [data-owner="other"])
+) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 :root[data-theme="warm"]:not(#_) .calc .day[aria-current="date"] {
-  border: 0;
-  padding: 4px 5px;
-  box-shadow: inset 0 0 0 2px var(--ink);
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
 }
-:root[data-theme="warm"]:not(#_) .calc .day::after,
-:root[data-theme="warm"]:not(#_) .calc .day[aria-current="date"]::after {
-  left: 5px;
-  right: 5px;
-  bottom: 6px;
-  border-radius: 999px;
+@media (hover: hover) {
+  :root[data-theme="warm"]:not(#_) .calc .day:hover { filter: brightness(.93); }
 }
 :root[data-theme="warm"]:not(#_) .calc .mark {
   border-radius: 50%;
@@ -446,11 +314,11 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #e6dacb;
+  background: #daddef;
 }
 :root[data-theme="warm"]:not(#_) .calc.calc--scale .scale-legend li span {
   margin-left: auto;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -472,88 +340,6 @@
 }
 :root[data-theme="warm"]:not(#_) .calc.calc--scale .after {
   padding-top: 28px;
-}
-
-/* Funktionen: weiche Karten links, Protokoll als schwebende Karte rechts (am Handy darunter). */
-:root[data-theme="warm"]:not(#_) .app {
-  gap: 40px;
-}
-:root[data-theme="warm"]:not(#_) .app-copy {
-  order: 0;
-}
-:root[data-theme="warm"]:not(#_) .app-visual {
-  order: 1;
-}
-:root[data-theme="warm"]:not(#_) .app h2 {
-  font-size: 32px;
-  line-height: 1.12;
-}
-:root[data-theme="warm"]:not(#_) .app-list {
-  border: 0;
-  display: grid;
-  gap: 12px;
-}
-:root[data-theme="warm"]:not(#_) .app-list li {
-  border: 0;
-  border-radius: 24px;
-  background: var(--sheet);
-  box-shadow: var(--shadow-sm);
-  padding: 20px 22px 22px;
-}
-:root[data-theme="warm"]:not(#_) .app-list li:nth-child(1) {
-  background: #fdf3ea;
-}
-:root[data-theme="warm"]:not(#_) .app-list h3 {
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-:root[data-theme="warm"]:not(#_) .app-list p {
-  color: var(--ink-soft);
-}
-:root[data-theme="warm"]:not(#_) .app-visual {
-  position: relative;
-}
-:root[data-theme="warm"]:not(#_) .app-visual::before {
-  content: "";
-  position: absolute;
-  inset: 8% -4% 0;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(247, 196, 160, 0.45), rgba(247, 196, 160, 0));
-  filter: blur(20px);
-}
-:root[data-theme="warm"]:not(#_) .log {
-  border: 0;
-  border-radius: 24px;
-  overflow: hidden;
-  box-shadow: var(--shadow-float);
-}
-:root[data-theme="warm"]:not(#_) .log-head {
-  border-bottom: 1px solid var(--line);
-  padding: 16px 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-:root[data-theme="warm"]:not(#_) .log-month {
-  font-family: var(--body);
-}
-:root[data-theme="warm"]:not(#_) .log-item {
-  padding: 14px 20px;
-}
-:root[data-theme="warm"]:not(#_) .log-mark {
-  border-radius: 50%;
-}
-:root[data-theme="warm"]:not(#_) .log-flag {
-  border: 0;
-  border-radius: 999px;
-  background: #fbe3d2;
-  padding: 2px 9px;
-}
-:root[data-theme="warm"]:not(#_) .log-change {
-  border: 0;
-  border-radius: 12px;
-  background: var(--tint);
-  padding: 8px 10px;
 }
 
 /* Warum + FAQ: Beispielwoche als weiche Karte, Fragen als runde Zeilen. */
@@ -615,7 +401,7 @@
   margin-bottom: 0;
 }
 
-/* Schluss: ruhiger Satz und Formular auf warmem Verlauf. */
+/* Schluss: ruhiger Satz und Formular im Abendlicht. */
 :root[data-theme="warm"]:not(#_) .closing {
   border: 0;
   border-radius: 32px;
@@ -624,15 +410,13 @@
   max-width: calc(1280px - 2 * var(--pad));
   margin-top: 56px;
   margin-bottom: 48px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, #fbe0c8 0%, rgba(251, 224, 200, 0) 70%),
-    linear-gradient(180deg, #fcebdc 0%, #f8efe4 100%);
+  background: linear-gradient(#f3f2ff, #e2e4fc);
   text-align: center;
 }
 :root[data-theme="warm"]:not(#_) .waitlist--closing h2 {
   font-size: 36px;
   line-height: 1.1;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.02em;
   max-width: 16ch;
   margin: 0 auto 16px;
@@ -652,13 +436,13 @@
   margin-inline: auto;
 }
 :root[data-theme="warm"]:not(#_) .wait-row input {
-  border: 1px solid #dccfbf;
+  border: 1px solid #c8cbe1;
   border-radius: 999px;
   padding: 15px 20px;
   background: var(--sheet);
 }
 :root[data-theme="warm"]:not(#_) .wait-row input::placeholder {
-  color: #7a6c61;
+  color: #62677c;
 }
 :root[data-theme="warm"]:not(#_) .wait-row input[aria-invalid="true"] {
   border-color: var(--error);
@@ -670,8 +454,8 @@
 :root[data-theme="warm"]:not(#_) .waitlist .opt span {
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 253, 249, 0.85);
-  box-shadow: 0 1px 2px rgba(74, 48, 28, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 2px rgba(39, 39, 83, 0.08);
   font-weight: 600;
 }
 :root[data-theme="warm"]:not(#_) .waitlist .opt:hover span {
@@ -692,7 +476,7 @@
 }
 :root[data-theme="warm"]:not(#_) .wait-done-title {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 700;
 }
 
 :root[data-theme="warm"]:not(#_) .foot {
@@ -707,7 +491,7 @@
   vertical-align: -4px;
 }
 :root[data-theme="warm"]:not(#_) .calc .scale-zone {
-  background: #e6dacb;
+  background: #daddef;
 }
 :root[data-theme="warm"]:not(#_) .calc .scale-zone[data-active="true"] {
   background: var(--primary);
@@ -748,20 +532,6 @@
   :root[data-theme="warm"]:not(#_) .site-nav-in {
     padding: 8px 8px 8px 14px;
   }
-  :root[data-theme="warm"]:not(#_) .phone {
-    border-width: 11px;
-    border-radius: 54px;
-  }
-  :root[data-theme="warm"]:not(#_) .ph-screen {
-    border-radius: 43px;
-    padding-top: 48px;
-  }
-  :root[data-theme="warm"]:not(#_) .ph-screen::before {
-    top: 12px;
-    width: 92px;
-    height: 26px;
-    margin-left: -46px;
-  }
   :root[data-theme="warm"]:not(#_) .calc {
     grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
     column-gap: 48px;
@@ -774,20 +544,6 @@
   }
   :root[data-theme="warm"]:not(#_) .calc .sheet-head h2 {
     font-size: 26px;
-  }
-  :root[data-theme="warm"]:not(#_) .calc .grid {
-    gap: 6px;
-  }
-  :root[data-theme="warm"]:not(#_) .calc .day,
-  :root[data-theme="warm"]:not(#_) .calc .day[aria-current="date"] {
-    border-radius: 14px;
-    padding: 8px 9px;
-  }
-  :root[data-theme="warm"]:not(#_) .calc .day::after,
-  :root[data-theme="warm"]:not(#_) .calc .day[aria-current="date"]::after {
-    left: 9px;
-    right: 9px;
-    bottom: 10px;
   }
   :root[data-theme="warm"]:not(#_) .calc .big {
     font-size: 120px;
@@ -826,15 +582,6 @@
   :root[data-theme="warm"]:not(#_) .calc.calc--scale .after {
     padding-top: 0;
   }
-  :root[data-theme="warm"]:not(#_) .app {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  }
-  :root[data-theme="warm"]:not(#_) .app {
-    gap: 80px;
-  }
-  :root[data-theme="warm"]:not(#_) .app h2 {
-    font-size: 44px;
-  }
   :root[data-theme="warm"]:not(#_) .prose h2,
   :root[data-theme="warm"]:not(#_) .faq h2 {
     font-size: 36px;
@@ -854,7 +601,6 @@
 
 /* Am Handy bleibt :hover nach einem Tipp hängen. Dann sähe ein angetippter Tag oder Chip markiert aus. */
 @media (hover: none) {
-  :root[data-theme="warm"]:not(#_) .calc .day:hover,
   :root[data-theme="warm"]:not(#_) .calc .chip:not([aria-pressed="true"]):hover {
     background: var(--tint);
   }
@@ -862,7 +608,7 @@
     background: transparent;
   }
   :root[data-theme="warm"]:not(#_) .waitlist .opt:hover span {
-    background: rgba(255, 253, 249, 0.85);
+    background: rgba(255, 255, 255, 0.85);
   }
 }
 
@@ -875,3 +621,5 @@
     transition: none;
   }
 }
+
+:is(.site-nav-icon, .foot-icon, .legal-brand img) { border-radius: 24%; }

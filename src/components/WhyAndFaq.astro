@@ -12,49 +12,23 @@ interface Props {
   faqId?: string;
   whyTitle?: string;
   /** Ein Absatz oder mehrere. */
-  whyIntro?: string | string[];
-  exampleCaption?: string;
-  whyOutro?: string;
-  faq?: Qa[];
+  whyIntro: string | string[];
+  exampleCaption: string;
+  whyOutro: string;
+  faq: Qa[];
   /** Kleine Legende der Farben unter der Beispielwoche. */
   legend?: boolean;
 }
 
-const defaultFaq: Qa[] = [
-  {
-    q: "Wie zählt der Rechner?",
-    a: "Er zählt Übernachtungen. Ein Tag zählt für die Nacht danach: bei wem das Kind abends schläft, der hat diese Nacht. Die große Zahl und die Einordnung gelten für den angezeigten Monat.",
-  },
-  {
-    q: "Was heißen Residenzmodell, asymmetrisches und paritätisches Wechselmodell?",
-    a: "Im Residenzmodell lebt das Kind überwiegend bei einem Elternteil; der Rechner nimmt dafür weniger als 30 % der Nächte beim anderen an. Im asymmetrischen Wechselmodell betreuen beide Eltern in erheblichem Umfang, aber nicht gleich viel (hier: 30 bis 44 %). Im paritätischen Wechselmodell teilen sich beide die Nächte etwa zur Hälfte (hier: 45 bis 55 %). Die Grenzen sind Richtwerte, keine festen Regeln.",
-  },
-  {
-    q: "Rechnet der Rechner Unterhalt aus?",
-    a: "Nein. Er zeigt nur den Betreuungsanteil. Wie viel Unterhalt jemand zahlt, hängt von vielen weiteren Dingen ab und gehört in eine Beratung, zum Beispiel beim Jugendamt oder bei einer Anwältin oder einem Anwalt.",
-  },
-  {
-    q: "Werden meine Eingaben gespeichert?",
-    a: "Nein. Der Rechner läuft nur in deinem Browser. Es gibt keine Cookies und kein Tracking. Daten verlassen die Seite nur, wenn du dich in die Warteliste einträgst.",
-  },
-  {
-    q: "Was ist mit Ferien und Feiertagen?",
-    a: "Eine eigene Ferienaufteilung kommt später. Bis dahin kannst du abweichende Nächte im Monatsblatt einzeln antippen.",
-  },
-  {
-    q: "Was kostet Wechselkonto?",
-    a: "Die App gibt es noch nicht, und der Preis steht nicht fest. Auf der Warteliste fragen wir freiwillig, ob 6 € im Monat für dich in Frage kämen. Der Rechner hier bleibt kostenlos.",
-  },
-];
 const {
   whyId,
   faqId,
   legend = false,
   whyTitle = "Warum Übernachtungen zählen",
-  whyIntro = "Wenn es um Betreuungszeit oder Unterhalt geht, wird der Anteil eines Elternteils meist in Übernachtungen gemessen. Nächte lassen sich eindeutig zählen: Das Kind schläft entweder bei dir oder beim anderen Elternteil. Stunden am Nachmittag oder ein gemeinsames Wochenende sind dagegen schwer zu vergleichen.",
-  exampleCaption = "Beispiel: Übergabe am Donnerstagnachmittag. Das Kind schläft Montag bis Mittwoch bei dir und ab Donnerstag beim anderen. Ein Tag zählt für die Nacht danach, also gehört der Donnerstag schon dem anderen: 3 Nächte bei dir, 4 beim anderen.",
-  whyOutro = "Für eine Entscheidung zählt am Ende das ganze Bild, also auch, wer Schule, Arzttermine und Alltag übernimmt. Deshalb ist der Anteil hier ein Richtwert. Er hilft dir, vor einem Gespräch beim Jugendamt, in der Beratung oder beim Anwalt mit einer klaren Zahl zu kommen.",
-  faq = defaultFaq,
+  whyIntro,
+  exampleCaption,
+  whyOutro,
+  faq,
 } = Astro.props;
 const introParas = Array.isArray(whyIntro) ? whyIntro : [whyIntro];
 ---
