@@ -8,7 +8,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes("/impressum") && !page.includes("/datenschutz") && !page.includes("/bestaetigt"),
+      filter: (page) => !page.includes("/impressum") && !page.includes("/app-datenschutz") && !page.includes("/support") && !page.includes("/datenschutz") && !page.includes("/bestaetigt"),
     }),
   ],
 });

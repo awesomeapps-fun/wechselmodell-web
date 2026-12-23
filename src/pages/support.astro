@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/theme-warm.css";
+---
+<Base title="Hilfe zu Wechselkonto | Wechselkonto" description="Hilfe zu Sicherungen, Premium, Erinnerungen und zur Erfassung deiner Nächte." noindex theme="warm" icon="/app/icon.png">
+  <header slot="header" class="legal-top">
+    <a class="legal-brand" href="/"><img src="/app/icon.png" alt="" width="30" height="30" />Wechselkonto</a>
+  </header>
+  <main class="legal">
+    <h1>Hilfe zu Wechselkonto</h1>
+    <p>Schreib uns an <a href="mailto:support@awesomeapps.fun">support@awesomeapps.fun</a>. Beschreibe kurz, was du tun wolltest und an welcher Stelle du hängen bleibst. Bitte schicke keine Namen deiner Kinder, Sicherungen oder privaten Belege mit.</p>
+    <h2>Wie ändere ich eine Nacht?</h2>
+    <p>Öffne den Tag im Kalender und wähle, wo dein Kind übernachtet hat. Eine Änderung für eine Nacht lässt den regelmäßigen Betreuungsplan bestehen.</p>
+    <h2>Wann kommt die Erinnerung?</h2>
+    <p>Unter Einstellungen kannst du die Erinnerung aktivieren und die Uhrzeit ändern. Die App erinnert dich nur, wenn noch eine Nacht offen ist. Prüfe bei Bedarf die Mitteilungsrechte in den Systemeinstellungen.</p>
+    <h2>Wie ziehe ich auf ein neues Smartphone um?</h2>
+    <p>Erstelle unter Einstellungen eine Sicherung und übertrage sie an einen geschützten Ort. Stelle die Daten auf dem neuen Gerät aus der Sicherung wieder her. Prüfe die Einträge, bevor du die App auf dem alten Gerät löschst. Wir haben keine Kopie deiner Einträge.</p>
+    <h2>Wie stelle ich Premium wieder her?</h2>
+    <p>Verwende dasselbe Store-Konto wie beim Kauf. Öffne in den Einstellungen Premium und wähle „Wiederherstellen“. Das stellt den Kauf wieder her. Für die Familiendaten brauchst du eine eigene Sicherung.</p>
+    <h2>Wie beende ich ein Abo?</h2>
+    <p>Öffne deine Abos bei <a href="https://apps.apple.com/account/subscriptions">Apple</a> oder <a href="https://play.google.com/store/account/subscriptions">Google Play</a>. Die siebentägige Testzeit für Einträge endet von selbst. Der Einmalkauf verlängert sich nicht.</p>
+    <p><a href="/app-datenschutz">Datenschutz in der App</a></p>
+    <p class="back"><a href="/">Zurück zur Startseite</a></p>
+  </main>
+</Base>
+
+<style>
+  .legal { max-width: 720px; margin: 0 auto; padding: 40px var(--pad) 80px; }
+  .legal h1 { margin: 0 0 8px; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; }
+  .legal h2 { margin: 36px 0 8px; font-size: 22px; line-height: 1.2; }
+  .legal p, .legal li { font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+  .legal p { margin: 0 0 12px; }
+  .legal ul { margin: 0 0 12px; padding-left: 20px; }
+  .legal .stand { font-size: 14px; }
+  .legal .back { margin-top: 40px; }
+</style>
+<style>
+  .legal-top { max-width: 1280px; margin: 0 auto; padding: 20px var(--pad) 0; }
+  .legal-brand { display: inline-flex; align-items: center; gap: 10px; font-family: "Fraunces Soft", Georgia, serif; font-weight: 500; font-size: 20px; text-decoration: none; color: var(--ink); }
+  .legal-brand img { border-radius: 22.5%; }
+</style>
