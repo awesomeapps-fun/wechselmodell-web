@@ -8,7 +8,7 @@ interface Props {
   /** App-Icon links neben der Wortmarke. */
   icon?: string;
 }
-const { href = "#warteliste", links = [], icon } = Astro.props;
+const { href = "#download", links = [], icon } = Astro.props;
 ---
 <header class="site-nav">
   <div class="site-nav-in">
@@ -19,7 +19,7 @@ const { href = "#warteliste", links = [], icon } = Astro.props;
           {links.map((l) => <a href={l.href}>{l.label}</a>)}
         </nav>
       )}
-      <a class="site-nav-cta" href={href}>Warteliste</a>
+      <a class="site-nav-cta" href={href}>Zur App</a>
     </div>
   </div>
 </header>
