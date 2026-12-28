@@ -66,15 +66,13 @@ const faq = [
             <a class="store ios" href="https://apps.apple.com/de/app/wechselkonto-wechselmodell/id6851099806">
               <span>Jetzt für iPhone</span>App Store
             </a>
-            <a class="store android" href="https://play.google.com/apps/testing/com.awesomeapps.wechselkonto" aria-describedby="android-status">
+            <div class="store android">
               <span>Bald verfügbar</span>Google Play
-            </a>
+            </div>
           </div>
           <div class="quick-links">
-            <a href="#warteliste">Zur Android-Warteliste</a>
             <a class="secondary" href="#rechner">Anteil berechnen <span aria-hidden="true">↓</span></a>
           </div>
-          <small id="android-status">Google Play öffnet den geschlossenen Test.</small>
         </div>
         <div class="today">
           <AppScreen name="heute" alt="Heute in Wechselkonto mit der geplanten Nacht für Mika und dem Knopf zum Bestätigen" />
@@ -109,7 +107,7 @@ const faq = [
 
     <ClosingWaitlist
       title="Wann kommt Wechselkonto für Android?"
-      lead="Bei Google Play ist die App momentan nur für die geschlossene Testgruppe sichtbar. Trag dich ein und wir schreiben dir, sobald alle sie herunterladen können."
+      lead="Wir schreiben dir, sobald du Wechselkonto bei Google Play herunterladen kannst."
       questions
     />
   </main>
@@ -128,14 +126,12 @@ const faq = [
   .copy p {font-size:clamp(18px,1.52vw,22px);max-width:42ch;line-height:1.46;margin:23px 0 30px;text-wrap:pretty}
   .actions {display:flex;align-items:center;gap:12px}
   #download {scroll-margin-top:110px}
-  #android-status {display:block;margin-top:12px;color:var(--ink-soft);font-size:14px}
   .store {display:grid;place-content:center;min-height:64px;min-width:172px;padding:8px 18px;font-size:20px;font-weight:750;line-height:1.15;text-align:center;text-decoration:none;border-radius:16px}
   .store span {font-size:13px;font-weight:550;margin-bottom:2px}
   .ios {color:white;background:var(--primary)}
   .ios:hover {background:var(--primary-hover)}
   .android {border:1px solid #aeb1d1;background:#ffffff85;color:var(--primary)}
-  .android:hover {background:white}
-  .quick-links {display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:18px;font-size:15px;font-weight:650;text-underline-offset:4px}
+  .quick-links {margin-top:18px;font-size:15px;font-weight:650;text-underline-offset:4px}
   .today {width:clamp(248px,21vw,290px);justify-self:center}
   @media(max-width:980px){
     .stage {padding-inline:30px}
@@ -147,7 +143,7 @@ const faq = [
     .copy h1 {font-size:clamp(40px,11.3vw,64px)}
     .copy p {font-size:17px;margin:17px auto 23px;text-wrap:balance}
     .actions {justify-content:center;gap:8px;flex-wrap:wrap}
-    .quick-links {justify-content:center;font-size:14px}
+    .quick-links {font-size:14px}
     .today {width:min(55vw,244px)}
     .hero {border-radius:0 0 50% 50% / 0 0 5% 5%}
   }
